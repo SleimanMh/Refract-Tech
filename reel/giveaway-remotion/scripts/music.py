@@ -120,13 +120,14 @@ add(swish(.7, False), CU['phoneIn'] - .2, .5)
 add(swish(.6, True), CU['phoneOut'] - .5, .5)
 # the steps
 DONE = [CU['like'], CU['send'], CU['follow'], CU['post']]
-for p in [CU['like'], CU['share'], *CU['contacts'], CU['send'], CU['follow'], CU['comment'], CU['post']]: add(tap(), p - .01, .55, .15)
+for p in [CU['like'], CU['share'], CU['follow'], CU['comment']]: add(tap(), p - .01, .6, .15)      # her four presses
+add(pop(86), CU['post'] + .02, .2, .1)
 add(pop(88), CU['like'] + .02, .25, .2)
 add(swish(.35), CU['share'] + .05, .3, .1)
 for k, p in enumerate(CU['contacts']): add(pop(81 + k * 2), p + .02, .16, .1)
 add(swish(.45), CU['send'] + .03, .35, -.1)
 T0, T1 = CU['typing']; n = len('@sara @karim.cafe @nour.studio')
-for j in range(n): add(key(), T0 + (T1 - T0) * j / (n - 1), .35, .2 - .4 * j / n)
+for j in range(n): add(key(), T0 + (T1 - T0) * j / (n - 1), .2, .2 - .4 * j / n)
 for i, p in enumerate(DONE): add(bell([74, 78, 81, 86][i], 1.8), p + .08, .28, .25)
 for k, m in enumerate([74, 78, 81, 86, 90]): add(bell(m, 2.6), WIN + .05 + k * .07, .2, -.4 + k * .2)
 add(felt([50, 57, 62, 66, 69, 73, 76], 3.5, .22), WIN, .55)

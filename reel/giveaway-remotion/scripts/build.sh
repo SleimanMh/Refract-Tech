@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 NAME=Refract-Giveaway-Floor-31; D=out
 [ -n "${1:-}" ] && python3 scripts/vo.py "$1"
+[ -d public/hand ] || python3 scripts/hand.py
 python3 scripts/music.py $D/music.wav
 npx remotion render Floor31 $D/film-1080.mp4 --codec=h264 --crf=17 --muted --concurrency=50%
 npx remotion render Floor31 $D/film-4k.mp4 --codec=h265 --crf=24 --scale=2 --muted --concurrency=50%
