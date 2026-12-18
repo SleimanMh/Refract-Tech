@@ -43,6 +43,13 @@ h1 span { background:var(--grad); -webkit-background-clip:text; background-clip:
 .step b { color:var(--navy); font-weight:700; }
 .step .n { flex:none; width:70px; height:70px; border-radius:50%; display:grid; place-items:center; font-size:32px; font-weight:700; color:#FFFFFF; background:linear-gradient(135deg,#713DE8,#B66CFA 55%,#FF906B); }
 .p2 h1 { font-size:92px; }
+/* Christmas: the website wrapped as a present, lights along the top, snowflakes */
+.rib { position:absolute; display:block; box-shadow:0 0 0 3px rgba(244,194,91,.85); }
+.rib.v { top:0; bottom:0; left:50%; width:48px; margin-left:-24px; background:linear-gradient(90deg,#C8303F,#FF6B6B 50%,#C8303F); }
+.rib.h { left:0; right:0; top:50%; height:48px; margin-top:-24px; background:linear-gradient(180deg,#C8303F,#FF6B6B 50%,#C8303F); }
+.bow { position:absolute; left:50%; top:50%; width:200px; height:130px; margin:-98px 0 0 -100px; filter:drop-shadow(0 10px 16px rgba(120,20,40,.35)); }
+#lights { position:absolute; left:0; top:0; width:1080px; height:110px; }
+#confetti svg { position:absolute; }
 </style>
 </head>
 <body>
@@ -52,20 +59,25 @@ h1 span { background:var(--grad); -webkit-background-clip:text; background-clip:
 const P = new URLSearchParams(location.search).get('p') || '1';
 const mark = '<div class="mark"><img src="assets/r-mark.png"><span>Refract <b>Tech</b></span></div>';
 const foot = '<div class="foot"><span>Winner announced <b>31 December</b></span><span>refract-tech.com</span></div>';
+const BOW = `<svg class="bow" viewBox="0 0 230 150"><defs><linearGradient id="bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A7A"/><stop offset="1" stop-color="#C8303F"/></linearGradient></defs>
+  <path d="M115 70 C 70 10, 10 15, 20 60 C 28 100, 80 95, 115 70 Z" fill="url(#bw)" stroke="#F4C25B" stroke-width="4"/>
+  <path d="M115 70 C 160 10, 220 15, 210 60 C 202 100, 150 95, 115 70 Z" fill="url(#bw)" stroke="#F4C25B" stroke-width="4"/>
+  <path d="M108 78 L 80 145 L 100 136 L 110 148 Z M122 78 L 150 145 L 130 136 L 120 148 Z" fill="#C8303F" stroke="#F4C25B" stroke-width="3"/>
+  <rect x="97" y="52" width="36" height="36" rx="10" fill="#E2404F" stroke="#F4C25B" stroke-width="4"/></svg>`;
 const blocks = [[36,96,280,36],[36,150,400,22],[36,186,340,22],[36,236,170,48],[470,96,230,190]].map(([x,y,w,h]) => `<i class="blk" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></i>`).join('');
 document.getElementById('post').innerHTML = P === '1'
-  ? `${mark}<div class="pill"><i></i>End-of-year giveaway</div>
+  ? `${mark}<div class="pill"><i></i>Christmas giveaway</div>
      <h1>Win a free website<br><span>for your business.</span></h1>
      <p class="sub">Designed, built and launched by Refract Tech.<br>One business wins.</p>
-     <div class="mock"><div class="bar"><i></i><i></i><i></i><b>your-business.com</b></div>${blocks}<div class="tag"><i></i>Yours, free</div></div>
+     <div class="mock"><div class="bar"><i></i><i></i><i></i><b>your-business.com</b></div>${blocks}<i class="rib v"></i><i class="rib h"></i>${BOW}</div>
      ${foot}`
   : `${mark}<div class="pill"><i></i>How to enter</div>
      <h1>4 steps to win<br><span>a free website.</span></h1>
      <div class="steps">
        <div class="step"><span class="n">1</span><span><b>Like</b> this post</span></div>
-       <div class="step"><span class="n">2</span><span><b>Share</b> it with business owners you know</span></div>
+       <div class="step"><span class="n">2</span><span><b>Share</b> it with friends and business owners</span></div>
        <div class="step"><span class="n">3</span><span><b>Follow</b> our page</span></div>
-       <div class="step"><span class="n">4</span><span><b>Tag 3 business owners</b> in the comments</span></div>
+       <div class="step"><span class="n">4</span><span><b>Tag 3 friends or business owners</b> in the comments</span></div>
      </div>
      ${foot}`;
 document.body.classList.add('p' + P);
@@ -76,7 +88,20 @@ document.getElementById('confetti').innerHTML = Array.from({ length: 46 }, (_, i
   const edge = r(), x = edge < .5 ? (r() < .5 ? r() * 80 : 1000 + r() * 80) : r() * 1080, y = edge < .5 ? r() * 1350 : (r() < .5 ? r() * 70 : 1290 + r() * 60);
   const w = 10 + r() * 14, h = 6 + r() * 9, round = r() < .3;
   return `<i style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${(round ? h : w).toFixed(0)}px;height:${h.toFixed(0)}px;background:${COLS[i % 6]};transform:rotate(${(r() * 360).toFixed(0)}deg);${round ? 'border-radius:50%' : ''}"></i>`;
+}).join('') + Array.from({ length: 16 }, () => {   // snowflakes along the edges
+  const x = r() < .5 ? 10 + r() * 60 : 1010 + r() * 50, y = 160 + r() * 1100, z = 26 + r() * 26, a = (.3 + r() * .35).toFixed(2), rot = (r() * 60).toFixed(0);
+  const arm = 'M0 0V-10M0 -5.5L-2.2 -7.5M0 -5.5L2.2 -7.5', arms = [0, 60, 120, 180, 240, 300].map(d => `<path d="${arm}" transform="rotate(${d})"/>`).join('');
+  return `<svg width="${z.toFixed(0)}" height="${z.toFixed(0)}" viewBox="-11 -11 22 22" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;transform:rotate(${rot}deg)"><g fill="none" stroke="rgba(113,61,232,${a})" stroke-width="1.4" stroke-linecap="round">${arms}</g></svg>`;
 }).join('');
+// a string of Christmas lights across the top
+{ const SW = [[-40, 340], [340, 740], [740, 1120]], BUL = ['#F4C25B', '#E2404F', '#8B5CF0', '#3FB27F', '#FF906B'];
+  const wy = x => { const [a, b] = SW.find(([a, b]) => x >= a && x <= b) || SW[0]; const u = (x - a) / (b - a); return -6 + 54 * 4 * u * (1 - u); };
+  let wire = '', bulbs = '';
+  for (let x = -40; x <= 1120; x += 8) wire += (x === -40 ? 'M' : 'L') + x + ' ' + wy(x).toFixed(1);
+  for (let x = -10, i = 0; x < 1100; x += 58, i++) { const y = wy(x) + 5, c = BUL[i % 5];
+    bulbs += `<circle cx="${x}" cy="${y + 15}" r="26" fill="url(#gl${i % 5})"/><rect x="${x - 4}" y="${y - 2}" width="8" height="8" fill="#2B2950"/><ellipse cx="${x}" cy="${y + 15}" rx="8" ry="12" fill="${c}"/><ellipse cx="${x - 2.5}" cy="${y + 11}" rx="2.2" ry="4" fill="#fff" opacity=".7"/>`; }
+  const defs = BUL.map((c, i) => `<radialGradient id="gl${i}"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+  document.body.insertAdjacentHTML('afterbegin', `<svg id="lights" viewBox="0 0 1080 110"><defs>${defs}</defs><path d="${wire}" fill="none" stroke="#2B2950" stroke-width="3"/>${bulbs}</svg>`); }
 </script>
 </body>
 </html>

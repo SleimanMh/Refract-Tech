@@ -11,11 +11,11 @@ MD, OUT = sys.argv[1], sys.argv[2]
 VOICE = sys.argv[3] if len(sys.argv) > 3 else 'af_heart'; SPEED = float(sys.argv[4]) if len(sys.argv) > 4 else 1.05
 SR = 48000
 LINES = [
-    ('offer', "We're giving away a free website!", .15),
+    ('offer', "This Christmas, we're giving away a free website!", .15),
     ('who', "Designed, built and launched by Refract, for one lucky business.", .35),
     ('how', "Here's how to enter.", .45),
     ('s1', "Like this video.", .25),
-    ('s2', "Share it with the business owners you know.", .3),
+    ('s2', "Share it with your friends and the business owners you know.", .3),
     ('s3', "Follow our page.", .3),
     ('s4', "And tag three of them in the comments.", .3),
     ('end', "Winner announced December thirty-first. Good luck!", .55),
@@ -48,6 +48,7 @@ times = {
     'how': [r(S['how'][0] - .15), r(S['end'][0] - .35)],
     'steps': [r(S[f's{i}'][0] + .2) for i in range(1, 5)],
     'end': r(S['end'][0] - .25),
+    'lines': {key: [r(a), r(b)] for key, (a, b) in S.items()},       # for the Arabic captions
 }
 src = os.path.join(os.path.dirname(__file__), '..', 'src', 'giveaway-times.js')
 with open(src, 'w') as f:

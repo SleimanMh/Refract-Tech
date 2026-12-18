@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Refract Tech — free website giveaway reel</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600&family=JetBrains+Mono:wght@400;500&display=block">
 <style>
 /* Refract Tech — Instagram reel V2. 1080 × 1920; every frame is set by window.render(t).
    Key content stays inside y 220–1540 and clear of the right-hand action buttons. */
@@ -175,6 +175,15 @@ body { color:#11112B; }
 .step .num { position:relative; }
 .step .n svg { position:absolute; inset:0; width:84px; height:84px; }
 .step .n .fill { position:absolute; inset:0; border-radius:50%; background:linear-gradient(135deg,#713DE8,#B66CFA 55%,#FF906B); }
+/* the website wrapped as a present: a ribbon both ways and a bow, untied when it becomes "yours" */
+.rib { position:absolute; background:linear-gradient(90deg,#D93A4A,#FF6B6B 50%,#D93A4A); box-shadow:0 0 0 3px rgba(244,194,91,.85); z-index:5; }
+.rib.v { top:0; bottom:0; left:50%; width:56px; margin-left:-28px; background:linear-gradient(90deg,#C8303F,#FF6B6B 50%,#C8303F); }
+.rib.h { left:0; right:0; top:50%; height:56px; margin-top:-28px; background:linear-gradient(180deg,#C8303F,#FF6B6B 50%,#C8303F); }
+.bow { position:absolute; left:50%; top:50%; width:230px; height:150px; margin:-112px 0 0 -115px; z-index:6; filter:drop-shadow(0 12px 18px rgba(120,20,40,.35)); }
+/* Arabic captions of the voice-over */
+.cap { position:absolute; left:540px; top:1490px; text-wrap:balance; transform:translate(-50%,-50%); max-width:960px; padding:18px 34px 22px; border-radius:26px; direction:rtl; text-align:center;
+  background:rgba(17,17,43,.9); color:#FFFFFF; font-family:"IBM Plex Sans Arabic",sans-serif; font-size:46px; font-weight:600; line-height:1.45; white-space:normal; width:max-content;
+  box-shadow:0 20px 40px -20px rgba(17,17,43,.6); z-index:40; }
 .domain { background:linear-gradient(90deg,#713DE8,#B66CFA 55%,#FF906B) !important; color:#FFFFFF; box-shadow:0 30px 60px -24px rgba(113,61,232,.6) !important; }
 .bio { color:#5C567F !important; }
 </style>

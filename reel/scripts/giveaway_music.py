@@ -1,6 +1,7 @@
-# Music for the end-of-year giveaway reel: bright, festive house in F major at 124 BPM. Four-on-the-floor,
-# claps on 2 and 4, offbeat hats, a sleigh-bell shaker, a house-piano riff over F-C-Dm-Bb and a glockenspiel
-# hook. One chime per ticked step, a sparkle on each scene, a riser into the end card. The level never
+# Music for the Christmas giveaway reel: bright, festive house in F major. Four-on-the-floor, claps on 2 and
+# 4, offbeat hats, a sleigh-bell shaker and a house-piano riff, with the Jingle Bells chorus (public domain,
+# 1857) on glockenspiel and celesta. The tempo is set from the reel's length so the tune resolves at the end.
+# One chime per ticked step, a sparkle on each scene, a riser into the end card. The level never
 # drops anywhere in the reel, so it sits as a steady bed under the voice-over.
 #   python3 scripts/giveaway_music.py out/v3/giveaway      (reads events.json there, writes music.wav)
 import json, os, sys, wave
@@ -10,7 +11,7 @@ DIR = sys.argv[1]
 EV = json.load(open(os.path.join(DIR, 'events.json')))
 SR = 48000; DUR = float(EV['duration']); N = int(SR * DUR)
 rnd = np.random.default_rng(24)
-BPM = 124; B = 60 / BPM; BAR = 4 * B
+BAR = float(np.clip((DUR - .9) / 9, 1.82, 2.18)); B = BAR / 4                # 9 bars: the chorus, then home
 END = EV['cta'][0]
 M = np.zeros((2, N))
 
@@ -58,21 +59,24 @@ def pad(notes, d):
     return lp(s, .025) * np.minimum(1, t / .4) * np.minimum(1, (d - t) / .4)
 def whoosh(d):
     t = tt(d); return lp(noise(len(t)) * (t / d) ** 2.4, .12)
-def sparkle(root):
-    return [(i * .045, root + o) for i, o in enumerate((0, 7, 12, 16, 19, 24))]
 def boom():
     t = tt(1.2); return np.tanh(sine(40 + 70 * np.exp(-t * 14), t) * np.exp(-t * 3) * 1.8) + lp(noise(len(t)), .25) * np.exp(-t * 12) * .3
 
-# F - C - Dm - Bb, one bar each
-PROG = [(53, [65, 69, 72]), (48, [64, 67, 72]), (50, [65, 69, 74]), (46, [65, 70, 74])]
-HOOK = [(0, 77), (1, 76), (1.5, 72), (2.5, 74), (3, 76)]                      # beat, note (on bars 2 and 4 of each cycle)
-HOOK2 = [(0, 81), (.5, 79), (1, 77), (2, 76), (2.5, 77), (3, 79)]
+F_, Bb, G7, C7 = (53, [65, 69, 72]), (46, [65, 70, 74]), (43, [65, 71, 74]), (48, [64, 67, 70])
+PROG = [F_, F_, F_, F_, Bb, F_, G7, C7, F_]
+A, C6, F5, G5, B5 = 81, 84, 77, 79, 82
+TUNE = [[(0, A, 1), (1, A, 1), (2, A, 2)], [(0, A, 1), (1, A, 1), (2, A, 2)], [(0, A, 1), (1, C6, 1), (2, F5, 1.5), (3.5, G5, .5)], [(0, A, 4)],
+        [(0, B5, 1), (1, B5, 1), (2, B5, 1.5), (3.5, B5, .5)], [(0, B5, 1), (1, A, 1), (2, A, 1), (3, A, .5), (3.5, A, .5)],
+        [(0, A, 1), (1, G5, 1), (2, G5, 1), (3, A, 1)], [(0, G5, 2), (2, C6, 2)], [(0, F5, 4)]]
 RIFF = [0, 1.5, 2.5, 3.5]                                                    # house-piano hits within the bar
+def celesta(m, d):
+    t = tt(d + .5); f = hz(m); return (sine(f, t) + .35 * sine(2 * f, t) * np.exp(-t * 6)) * np.exp(-t * 2.2) * np.minimum(1, t / .003)
 
 nb = int(np.ceil(DUR / BAR)) + 1
 for b in range(nb):
-    t0 = b * BAR; root, ch = PROG[b % 4]
+    t0 = b * BAR
     if t0 > DUR: break
+    root, ch = PROG[min(b, len(PROG) - 1)]
     add(pad([n - 12 for n in ch], BAR + .3), t0, .09)
     for i in range(4):
         add(kick(), t0 + i * B, .95)
@@ -80,23 +84,28 @@ for b in range(nb):
         if i in (1, 3): add(clap(), t0 + i * B, .75, -.1)
         add(bass(root, B * .42), t0 + i * B + B / 2, .55)
     for k in range(16):
-        add(jingle(1.0 if k % 2 else .55), t0 + k * B / 4, .55, .35 * np.sin(k))
-    for r in RIFF: add(piano([n + 12 for n in ch], B * (.9 if r % 1 else 1.2)), t0 + r * B, .42)
-    if b % 2 == 1:
-        for bt, m in (HOOK if b % 4 == 1 else HOOK2): add(glock(m), t0 + bt * B, .22, -.3)
+        add(jingle(1.0 if k % 2 else .55), t0 + k * B / 4, .6, .35 * np.sin(k))
+    for r in RIFF: add(piano([n + 12 for n in ch], B * (.9 if r % 1 else 1.2)), t0 + r * B, .36)
+    if b < len(TUNE):
+        for bt, m, d in TUNE[b]:
+            add(glock(m, max(.5, d * B + .3)), t0 + bt * B, .3, -.15)
+            add(celesta(m - 12, d * B), t0 + bt * B, .16, .2)
+# home: a last F chord rung out on piano and bells
+add(piano([65, 69, 72, 77, 81], 2.5), 8 * BAR, .5)
 
-# one rising chime per ticked step, a sparkle on each new scene, a riser into the end card
-for i, s in enumerate(EV.get('ticks', [])):
-    for dt, m in sparkle(84 + [0, 2, 4, 7][i % 4])[:4]: add(glock(m, .8), s + dt, .16, .4)
+# one rising chime per ticked step and a sparkle on each new scene, both built from the chord underneath
+def arp(t): ch = PROG[min(int(t / BAR), len(PROG) - 1)][1]; return [n + 24 for n in ch] + [ch[0] + 36]
+for s_ in EV.get('ticks', []):
+    for i, m in enumerate(arp(s_)): add(glock(m, .8), s_ + i * .045, .14, .4)
 for c in EV.get('cuts', []):
     add(whoosh(.45), c - .45, .25)
-    for dt, m in sparkle(77)[:3]: add(glock(m, .7), c + dt, .1, -.4)
+    for i, m in enumerate(arp(c)[:3]): add(glock(m - 12, .7), c + i * .045, .1, -.4)
 add(whoosh(1.2), END - 1.2, .35); add(boom(), END, .55)
-for dt, m in sparkle(77): add(glock(m, 1.4), END + .05 + dt * 2, .17, -.5 + dt * 4)
+for i, m in enumerate(arp(END)): add(glock(m, 1.4), END + .05 + i * .09, .15, -.5 + i * .25)
 
 tsec = np.arange(N) / SR
 M *= np.clip(tsec / .005, 0, 1) * (1 - np.clip((tsec - (DUR - .8)) / .8, 0, 1) ** 1.5)
 M = np.tanh(M * 1.2) / np.tanh(1.2); M /= np.max(np.abs(M)) / .88
 with wave.open(os.path.join(DIR, 'music.wav'), 'wb') as w_:
     w_.setnchannels(2); w_.setsampwidth(2); w_.setframerate(SR); w_.writeframes((M.T * 32767).astype('<i2').tobytes())
-print('music.wav', DUR, 's')
+print('music.wav', DUR, 's', round(60 / B, 1), 'BPM')
