@@ -1,0 +1,45 @@
+{
+  "duration": 25.12,
+  "lines": {
+    "offer": {
+      "start": 0.25,
+      "end": 2.712,
+      "text": "This Christmas, we're giving away a free website."
+    },
+    "how": {
+      "start": 3.162,
+      "end": 4.271,
+      "text": "Here's how to enter."
+    },
+    "s1": {
+      "start": 4.721,
+      "end": 5.748,
+      "text": "Like this video."
+    },
+    "s2": {
+      "start": 6.148,
+      "end": 8.852,
+      "text": "Share it with your friends and the business owners you know."
+    },
+    "s3": {
+      "start": 9.252,
+      "end": 10.25,
+      "text": "Follow our page."
+    },
+    "s4": {
+      "start": 10.65,
+      "end": 12.369,
+      "text": "And tag three of them in the comments."
+    },
+    "who": {
+      "start": 14.969,
+      "end": 19.913,
+      "text": "One lucky business gets a brand-new website, designed, built and launched by Refract."
+    },
+    "end": {
+      "start": 20.513,
+      "end": 23.324,
+      "text": "Winner announced December thirty-first. Good luck!"
+    }
+  }
+}

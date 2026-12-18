@@ -1,0 +1,74 @@
+[
+ {
+  "family": "Bodoni Moda",
+  "style": "normal",
+  "weight": "400",
+  "file": "fonts/BodoniModa-normal-400.woff2"
+ },
+ {
+  "family": "Bodoni Moda",
+  "style": "normal",
+  "weight": "500",
+  "file": "fonts/BodoniModa-normal-500.woff2"
+ },
+ {
+  "family": "Bodoni Moda",
+  "style": "normal",
+  "weight": "700",
+  "file": "fonts/BodoniModa-normal-700.woff2"
+ },
+ {
+  "family": "Cormorant Garamond",
+  "style": "italic",
+  "weight": "400",
+  "file": "fonts/CormorantGaramond-italic-400.woff2"
+ },
+ {
+  "family": "Cormorant Garamond",
+  "style": "italic",
+  "weight": "500",
+  "file": "fonts/CormorantGaramond-italic-500.woff2"
+ },
+ {
+  "family": "Manrope",
+  "style": "normal",
+  "weight": "400",
+  "file": "fonts/Manrope-normal-400.woff2"
+ },
+ {
+  "family": "Manrope",
+  "style": "normal",
+  "weight": "600",
+  "file": "fonts/Manrope-normal-600.woff2"
+ },
+ {
+  "family": "Manrope",
+  "style": "normal",
+  "weight": "700",
+  "file": "fonts/Manrope-normal-700.woff2"
+ },
+ {
+  "family": "Manrope",
+  "style": "normal",
+  "weight": "800",
+  "file": "fonts/Manrope-normal-800.woff2"
+ },
+ {
+  "family": "Noto Naskh Arabic",
+  "style": "normal",
+  "weight": "500",
+  "file": "fonts/NotoNaskhArabic-normal-500.woff2"
+ },
+ {
+  "family": "Noto Naskh Arabic",
+  "style": "normal",
+  "weight": "600",
+  "file": "fonts/NotoNaskhArabic-normal-600.woff2"
+ },
+ {
+  "family": "Share Tech Mono",
+  "style": "normal",
+  "weight": "400",
+  "file": "fonts/ShareTechMono-normal-400.woff2"
+ }
+]
