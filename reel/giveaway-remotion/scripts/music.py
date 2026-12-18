@@ -1,7 +1,7 @@
 # Music and sound for "Floor 31": a warm late-night lounge piece in D, with the film's own sounds on its
-# cues. A felt-piano progression and a heartbeat pulse under the call panel, a click and a rising bell note
-# on each button, floors ticking by, the elevator ding, the doors, then the groove opens up in D major as
-# the laptop wakes, with celesta twinkles for Christmas. Never drops out; it only grows.
+# cues. The elevator ding on the first frame, the doors, then the groove drops on the downbeat as the
+# laptop wakes, with celesta twinkles for Christmas. On the phone every tap, key and send has its sound,
+# and each finished step rings one note higher. Never drops out.
 #   python3 scripts/music.py OUT.wav          (reads src/times.json)
 import json, os, sys, wave
 import numpy as np
@@ -10,12 +10,12 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TM = json.load(open(os.path.join(ROOT, 'src', 'times.json'))); L = TM['lines']
 SR = 48000; DUR = float(TM['duration']); N = int(SR * DUR)
 def said(k, w): l = L[k]; return l['start'] + (l['end'] - l['start']) * l['text'].lower().index(w.lower()) / len(l['text'])
-# the film's cues (the same formulas as src/Panel.tsx and src/Doors.tsx)
-PRESS = [L[k]['start'] + .3 for k in ('s1', 's2', 's3', 's4')]
-DING = L['s4']['end'] + .45; CUT = DING + .5; WAKE = CUT + 2.45
-FLIPS = [CUT + 2.75, said('who', 'website') + .1, said('who', 'designed') + .3, said('who', 'launched') + .1]
+# the film's cues, from src/times.json (written by scripts/vo.py)
+CU = TM['cues']
+DING = 0.02; WAKE = CU['wake']; FLIPS = CU['flips']
 WIN = L['end']['start'] - .25; HOW = L['how']['start']
 BPM = 100; B = 60 / BPM; BAR = 4 * B
+O = WAKE - BAR                                                        # the bar grid, so a downbeat lands on the wake
 rnd = np.random.default_rng(31)
 M = np.zeros((2, N))
 
@@ -75,12 +75,11 @@ def rise(d):
 # -- harmony. Before the doors: Dm9 - Bbmaj7 - Gm9 - A7sus/A7. After: Dmaj9 - Bm9 - Gmaj9 - A6/9.
 MINOR = [(38, [62, 65, 69, 72, 76]), (34, [58, 62, 65, 69]), (43, [55, 58, 62, 65, 69]), (45, [57, 62, 64, 67])]
 MAJOR = [(38, [62, 66, 69, 73, 76]), (35, [59, 62, 66, 69, 73]), (43, [55, 59, 62, 66, 69]), (45, [57, 61, 64, 66, 71])]
-nb = int(np.ceil(DUR / BAR)) + 1
+nb = int(np.ceil((DUR - O) / BAR)) + 1
 for b in range(nb):
-    t0 = b * BAR
+    t0 = O + b * BAR
     if t0 >= DUR: break
-    late = t0 >= WAKE - .01 or (t0 + BAR > WAKE and False)
-    root, ch = (MAJOR if t0 >= WAKE - BAR / 2 else MINOR)[b % 4]
+    root, ch = MAJOR[b % 4]
     add(pad([n - 12 for n in ch], BAR + .9), t0, .16)
     # piano: the chord, then a soft answer on beat 3 and a high note
     add(felt([n - 12 for n in ch[:3]] + ch[3:], BAR * .45, .2), t0, .5, -.15)
@@ -91,7 +90,6 @@ for b in range(nb):
         if tb >= DUR: break
         groove = tb >= WAKE - .01
         if groove: add(kick(.95), tb, .9)
-        elif i in (0, 2): add(kick(.75), tb, .55)                    # the heartbeat before the doors
         if tb >= HOW - .01:
             add(shaker(1 if groove else .7), tb + B / 2, .9, .3); add(shaker(.6), tb + B / 4, .7, -.3); add(shaker(.6), tb + 3 * B / 4, .7, -.3)
             if i in (1, 3): add(rim(), tb, .5 if not groove else .65, -.2)
@@ -102,25 +100,40 @@ for b in range(nb):
         for k, m in enumerate([ch[-1] + 12, ch[-2] + 12, ch[-1] + 19, ch[-1] + 24]): add(celesta(m), t0 + (2 + k * .5) * B, .14, .4 - k * .2)
 
 # -- the film's sounds
-for i, p in enumerate(PRESS):
-    add(click(), p - .02, .7, -.1)
-    add(bell([74, 77, 81, 86][i], 1.8), p + .05, .3, .25)
-    run = (p, p + .6)
-    for k in range(7): add(tick(), run[0] + .08 + k * .075, .35, .4)
-for k in range(9): add(tick(), PRESS[3] + .9 + k * (DING - PRESS[3] - .9) / 9, .35, .4)
-add(rise(DING - PRESS[3] - .6), PRESS[3] + .6, .35)
-add(ding(), DING, .55)
-add(whoosh(2.4), CUT + .3, .55)
-add(pad([62, 66, 69, 74, 78], WAKE - CUT + 1.0, .03), CUT + .2, .3)    # the light pouring out
+def tap(g=1.0):    # a fingertip on glass: a soft high tick and a little body
+    t = tt(.07); return (sine(2600, t) * .35 * np.exp(-t * 160) + hp(noise(len(t)), .55) * .25 * np.exp(-t * 300) + sine(520, t) * .35 * np.exp(-t * 70)) * g
+def key():
+    t = tt(.04); return (hp(noise(len(t)), .5) * .4 + sine(1900, t) * .2) * np.exp(-t * 260)
+def pop(m):
+    t = tt(.25); f = hz(m) * (1 + .5 * np.exp(-t * 60)); return sine(f, t) * np.exp(-t * 18) * np.minimum(1, t / .003)
+def swish(d, up=True):
+    t = tt(d); e = np.sin(np.pi * t / d) ** 2; x = noise(len(t)) * e; w = t / d if up else 1 - t / d
+    return lp(x, .06) * (1 - w) + lp(x, .25) * w * .7
+
+add(ding(), DING, .6)
+add(whoosh(1.6), CU['doors'][0] + .05, .55)
+add(pad([62, 66, 69, 74, 78], 2.2, .03), .2, .3)                    # the light pouring out
 t = tt(.5); add(sine(hz(81), t) * np.exp(-t * 6) * np.minimum(1, t / .02), WAKE, .25)          # the laptop wakes
 for f in FLIPS[1:]: add(lp(noise(int(.3 * SR)) * np.sin(np.pi * tt(.3) / .3) ** 2, .2), f - .3, .25, .3)
+# into the phone and back out: the camera's rush
+add(swish(.7, False), CU['phoneIn'] - .2, .5)
+add(swish(.6, True), CU['phoneOut'] - .5, .5)
+# the steps
+DONE = [CU['like'], CU['send'], CU['follow'], CU['post']]
+for p in [CU['like'], CU['share'], *CU['contacts'], CU['send'], CU['follow'], CU['comment'], CU['post']]: add(tap(), p - .01, .55, .15)
+add(pop(88), CU['like'] + .02, .25, .2)
+add(swish(.35), CU['share'] + .05, .3, .1)
+for k, p in enumerate(CU['contacts']): add(pop(81 + k * 2), p + .02, .16, .1)
+add(swish(.45), CU['send'] + .03, .35, -.1)
+T0, T1 = CU['typing']; n = len('@sara @karim.cafe @nour.studio')
+for j in range(n): add(key(), T0 + (T1 - T0) * j / (n - 1), .35, .2 - .4 * j / n)
+for i, p in enumerate(DONE): add(bell([74, 78, 81, 86][i], 1.8), p + .08, .28, .25)
 for k, m in enumerate([74, 78, 81, 86, 90]): add(bell(m, 2.6), WIN + .05 + k * .07, .2, -.4 + k * .2)
 add(felt([50, 57, 62, 66, 69, 73, 76], 3.5, .22), WIN, .55)
 
 tsec = np.arange(N) / SR
-M *= 1 + .6 * (1 - np.clip((tsec - CUT) / (WAKE - CUT), 0, 1))          # the opening sits fuller; the doors only lift it
 M *= np.clip(tsec / .004, 0, 1) * (1 - np.clip((tsec - (DUR - 1.4)) / 1.4, 0, 1) ** 1.5)
 M = np.tanh(M * 1.15) / np.tanh(1.15); M /= np.max(np.abs(M)) / .88
 with wave.open(sys.argv[1], 'wb') as w_:
     w_.setnchannels(2); w_.setsampwidth(2); w_.setframerate(SR); w_.writeframes((M.T * 32767).astype('<i2').tobytes())
-print('music', DUR, 's · ding', round(DING, 2), '· wake', round(WAKE, 2))
+print('music', DUR, 's · wake', round(WAKE, 2))

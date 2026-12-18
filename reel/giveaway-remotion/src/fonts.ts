@@ -8,5 +8,4 @@ for (const f of files) loadFont({ family: f.family, url: staticFile(f.file), wei
 export const SERIF = '"Bodoni Moda", serif';
 export const ITALIC = '"Cormorant Garamond", serif';
 export const SANS = 'Manrope, sans-serif';
-export const ARABIC = '"Noto Naskh Arabic", serif';
 export const LED = '"Share Tech Mono", monospace';

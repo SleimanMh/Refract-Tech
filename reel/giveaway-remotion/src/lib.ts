@@ -3,6 +3,8 @@ import times from './times.json';
 
 export const T = times;
 export const L = times.lines;
+/** The film's cues, worked out from the voice in scripts/vo.py. */
+export const C = times.cues;
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const prog = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 export const ease = {

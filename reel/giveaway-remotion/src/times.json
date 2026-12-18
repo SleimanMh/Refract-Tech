@@ -1,45 +1,79 @@
 {
-  "duration": 25.12,
+  "duration": 23.42,
   "lines": {
     "offer": {
-      "start": 0.25,
-      "end": 2.712,
+      "start": 0.3,
+      "end": 2.761,
       "text": "This Christmas, we're giving away a free website."
     },
+    "who": {
+      "start": 3.061,
+      "end": 6.751,
+      "text": "Designed, built and launched by Refract, for one lucky business."
+    },
     "how": {
-      "start": 3.162,
-      "end": 4.271,
+      "start": 7.301,
+      "end": 8.411,
       "text": "Here's how to enter."
     },
     "s1": {
-      "start": 4.721,
-      "end": 5.748,
+      "start": 8.861,
+      "end": 9.887,
       "text": "Like this video."
     },
     "s2": {
-      "start": 6.148,
-      "end": 8.852,
+      "start": 10.387,
+      "end": 13.092,
       "text": "Share it with your friends and the business owners you know."
     },
     "s3": {
-      "start": 9.252,
-      "end": 10.25,
+      "start": 14.092,
+      "end": 15.09,
       "text": "Follow our page."
     },
     "s4": {
-      "start": 10.65,
-      "end": 12.369,
+      "start": 15.64,
+      "end": 17.359,
       "text": "And tag three of them in the comments."
     },
-    "who": {
-      "start": 14.969,
-      "end": 19.913,
-      "text": "One lucky business gets a brand-new website, designed, built and launched by Refract."
-    },
     "end": {
-      "start": 20.513,
-      "end": 23.324,
-      "text": "Winner announced December thirty-first. Good luck!"
+      "start": 19.209,
+      "end": 21.216,
+      "text": "Winner announced December thirty-first."
     }
+  },
+  "cues": {
+    "doors": [
+      0.15,
+      1.45
+    ],
+    "lid": [
+      0.75,
+      1.45
+    ],
+    "wake": 1.5,
+    "flips": [
+      1.65,
+      2.95,
+      4.15,
+      5.325
+    ],
+    "phoneIn": 6.851,
+    "like": 9.211,
+    "share": 10.637,
+    "contacts": [
+      11.537,
+      12.037,
+      12.537
+    ],
+    "send": 13.292,
+    "follow": 14.442,
+    "comment": 15.89,
+    "typing": [
+      16.34,
+      17.859
+    ],
+    "post": 18.079,
+    "phoneOut": 18.859
   }
 }
