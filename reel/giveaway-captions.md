@@ -11,7 +11,7 @@ Designed, built and launched by Refract Tech.
 
 How to enter:
 1️⃣ Like this video
-2️⃣ Share it to your story
+2️⃣ Share it with business owners you know
 3️⃣ Follow @yourpage
 4️⃣ Tag 3 business owners in the comments
 
@@ -38,7 +38,7 @@ This giveaway is not sponsored, endorsed or administered by, or associated with,
 4 steps to win a free website:
 
 1️⃣ Like this post
-2️⃣ Share it to your story
+2️⃣ Share it with business owners you know
 3️⃣ Follow @yourpage
 4️⃣ Tag 3 business owners in the comments
 

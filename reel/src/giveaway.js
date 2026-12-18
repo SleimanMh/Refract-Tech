@@ -7,7 +7,7 @@ import { C, Headline } from './ui.js';
 import G from './giveaway-times.js';
 
 export const DURATION = G.dur;
-const STEPS = [['Like', ' this video'], ['Share', ' it to your story'], ['Follow', ' our page'], ['Tag 3 business owners', ' in the comments']];
+const STEPS = [['Like', ' this video'], ['Share', ' it with business owners you know'], ['Follow', ' our page'], ['Tag 3 business owners', ' in the comments']];
 const CHECK = '<svg viewBox="0 0 84 84"><path d="M26 43l11 11 21-23" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>';
 
 const world = document.getElementById('world'), hud = document.getElementById('hud');
@@ -57,8 +57,10 @@ function build() {
   const how = Headline(hud, [['How to enter']], { align: 'center', y: 330, size: 120, weight: 700, width: 1040, label: '4 simple steps', labelColor: C.coral });
   const steps = STEPS.map(([b, rest], i) => {
     const el = h('div', 'step', hud, `<span class="n"><span class="fill"></span><span class="num">${i + 1}</span>${CHECK}</span><span><b>${b}</b>${rest}</span>`);
-    return { el, fill: el.querySelector('.fill'), num: el.querySelector('.num'), tick: el.querySelector('path'), at: G.steps[i], y: 700 + i * 220 };
+    return { el, fill: el.querySelector('.fill'), num: el.querySelector('.num'), tick: el.querySelector('path'), at: G.steps[i], y: 0 };
   });
+  // stacked by their real heights, so a card that wraps to two lines keeps the gaps even
+  steps.reduce((y, s) => { s.y = y; return y + s.el.offsetHeight + 40; }, 680);
   // 4 · when
   const when = Headline(hud, [['Winner announced'], ['31 December.', true]], { align: 'center', y: 600, size: 120, weight: 700, width: 1040 });
   const domain = h('div', 'domain', hud, `<span class="sheen2"></span><span class="d-t">refract-tech.com</span>`);

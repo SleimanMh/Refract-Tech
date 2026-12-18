@@ -15,9 +15,9 @@ LINES = [
     ('who', "Designed, built and launched by Refract, for one lucky business.", .35),
     ('how', "Here's how to enter.", .45),
     ('s1', "Like this video.", .25),
-    ('s2', "Share it to your story.", .3),
+    ('s2', "Share it with the business owners you know.", .3),
     ('s3', "Follow our page.", .3),
-    ('s4', "And tag three business owners in the comments.", .3),
+    ('s4', "And tag three of them in the comments.", .3),
     ('end', "Winner announced December thirty-first. Good luck!", .55),
 ]
 k = Kokoro(os.path.join(MD, 'kokoro-v1.0.onnx'), os.path.join(MD, 'voices-v1.0.bin'))
