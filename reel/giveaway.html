@@ -180,6 +180,17 @@ body { color:#11112B; }
 .rib.v { top:0; bottom:0; left:50%; width:56px; margin-left:-28px; background:linear-gradient(90deg,#C8303F,#FF6B6B 50%,#C8303F); }
 .rib.h { left:0; right:0; top:50%; height:56px; margin-top:-28px; background:linear-gradient(180deg,#C8303F,#FF6B6B 50%,#C8303F); }
 .bow { position:absolute; left:50%; top:50%; width:230px; height:150px; margin:-112px 0 0 -115px; z-index:6; filter:drop-shadow(0 12px 18px rgba(120,20,40,.35)); }
+/* energy layer: words that pop one by one, stamps, the calendar page, the colour sweep, particles */
+.pop { position:absolute; left:0; top:0; width:1080px; text-align:center; color:#11112B; font-weight:700; letter-spacing:-.045em; line-height:1.04; white-space:nowrap; }
+.pop .w { display:inline-block; margin:0 .15em; transform-origin:50% 75%; will-change:transform; }
+.pop .g { background:linear-gradient(90deg,#713DE8,#B66CFA 50%,#FF906B); -webkit-background-clip:text; background-clip:text; color:transparent; padding:0 .05em .06em; }
+.pop .plbl { font-size:28px; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:#E0703F; }
+.cal { position:absolute; left:0; top:0; width:300px; height:330px; border-radius:38px; overflow:hidden; background:#FFFFFF; text-align:center;
+  box-shadow:0 0 0 3px rgba(244,194,91,.9), 0 40px 80px -30px rgba(120,20,60,.5); }
+.cal .m { height:92px; display:grid; place-items:center; background:linear-gradient(90deg,#C8303F,#FF6B6B 50%,#C8303F); color:#FFFFFF; font-size:42px; font-weight:700; letter-spacing:.22em; }
+.cal .d { font-size:190px; font-weight:700; line-height:232px; letter-spacing:-.05em; background:linear-gradient(90deg,#713DE8,#B66CFA 50%,#FF906B); -webkit-background-clip:text; background-clip:text; color:transparent; }
+#sweep { position:absolute; left:0; top:-300px; width:1000px; height:2600px; background:linear-gradient(90deg,#713DE8,#B66CFA 45%,#FF906B); visibility:hidden; }
+#parts { position:absolute; left:0; top:0; width:1080px; height:1920px; }
 /* Arabic captions of the voice-over */
 .cap { position:absolute; left:540px; top:1490px; text-wrap:balance; transform:translate(-50%,-50%); max-width:960px; padding:18px 34px 22px; border-radius:26px; direction:rtl; text-align:center;
   background:rgba(17,17,43,.9); color:#FFFFFF; font-family:"IBM Plex Sans Arabic",sans-serif; font-size:46px; font-weight:600; line-height:1.45; white-space:normal; width:max-content;

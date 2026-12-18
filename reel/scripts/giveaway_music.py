@@ -11,7 +11,7 @@ DIR = sys.argv[1]
 EV = json.load(open(os.path.join(DIR, 'events.json')))
 SR = 48000; DUR = float(EV['duration']); N = int(SR * DUR)
 rnd = np.random.default_rng(24)
-BAR = float(np.clip((DUR - .9) / 9, 1.82, 2.18)); B = BAR / 4                # 9 bars: the chorus, then home
+BAR = float(np.clip((DUR - .9) / 10, 1.7, 2.1)); B = BAR / 4                 # 10 bars: the chorus, a cadence, home (src/giveaway.js uses the same grid)
 END = EV['cta'][0]
 M = np.zeros((2, N))
 
@@ -40,6 +40,13 @@ def clap():
     return lp(n, .55) * env * .55
 def ohat():
     t = tt(.16); return hp(noise(len(t)), .7) * np.exp(-t * 22) * .3
+def chat():
+    t = tt(.03); return hp(noise(len(t)), .8) * np.exp(-t * 160) * .22
+def crash():
+    t = tt(1.8); n = lp(hp(noise(len(t)), .55), .5); m = sum(sine(f, t) for f in (3150, 4420, 5870, 7310)) * .05
+    return (n * .5 + m) * np.exp(-t * 2.4) * np.minimum(1, t / .002)
+def snare():
+    t = tt(.2); return np.tanh((hp(noise(len(t)), .2) * np.exp(-t * 22) * .8 + sine(200, t) * np.exp(-t * 30) * .6) * 1.4)
 def jingle(g=1.0):   # one shake of sleigh bells: bright noise with metallic partials
     t = tt(.09); n = hp(noise(len(t)), .75) * np.exp(-t * 55)
     m = sum(sine(f, t) for f in (5200, 6900, 8300)) * np.exp(-t * 40) * .12
@@ -63,11 +70,11 @@ def boom():
     t = tt(1.2); return np.tanh(sine(40 + 70 * np.exp(-t * 14), t) * np.exp(-t * 3) * 1.8) + lp(noise(len(t)), .25) * np.exp(-t * 12) * .3
 
 F_, Bb, G7, C7 = (53, [65, 69, 72]), (46, [65, 70, 74]), (43, [65, 71, 74]), (48, [64, 67, 70])
-PROG = [F_, F_, F_, F_, Bb, F_, G7, C7, F_]
+PROG = [F_, F_, F_, F_, Bb, F_, G7, C7, C7, F_]
 A, C6, F5, G5, B5 = 81, 84, 77, 79, 82
 TUNE = [[(0, A, 1), (1, A, 1), (2, A, 2)], [(0, A, 1), (1, A, 1), (2, A, 2)], [(0, A, 1), (1, C6, 1), (2, F5, 1.5), (3.5, G5, .5)], [(0, A, 4)],
         [(0, B5, 1), (1, B5, 1), (2, B5, 1.5), (3.5, B5, .5)], [(0, B5, 1), (1, A, 1), (2, A, 1), (3, A, .5), (3.5, A, .5)],
-        [(0, A, 1), (1, G5, 1), (2, G5, 1), (3, A, 1)], [(0, G5, 2), (2, C6, 2)], [(0, F5, 4)]]
+        [(0, A, 1), (1, G5, 1), (2, G5, 1), (3, A, 1)], [(0, G5, 2), (2, C6, 2)], [(0, C6, 1), (1, C6, 1), (2, B5, 1), (3, G5, 1)], [(0, F5, 4)]]
 RIFF = [0, 1.5, 2.5, 3.5]                                                    # house-piano hits within the bar
 def celesta(m, d):
     t = tt(d + .5); f = hz(m); return (sine(f, t) + .35 * sine(2 * f, t) * np.exp(-t * 6)) * np.exp(-t * 2.2) * np.minimum(1, t / .003)
@@ -83,6 +90,8 @@ for b in range(nb):
         add(ohat(), t0 + i * B + B / 2, .9, .25)
         if i in (1, 3): add(clap(), t0 + i * B, .75, -.1)
         add(bass(root, B * .42), t0 + i * B + B / 2, .55)
+        add(bass(root + 12, B * .3), t0 + i * B, .22)
+        for q in (1, 3): add(chat(), t0 + i * B + q * B / 4, .6, -.3)
     for k in range(16):
         add(jingle(1.0 if k % 2 else .55), t0 + k * B / 4, .6, .35 * np.sin(k))
     for r in RIFF: add(piano([n + 12 for n in ch], B * (.9 if r % 1 else 1.2)), t0 + r * B, .36)
@@ -91,7 +100,7 @@ for b in range(nb):
             add(glock(m, max(.5, d * B + .3)), t0 + bt * B, .3, -.15)
             add(celesta(m - 12, d * B), t0 + bt * B, .16, .2)
 # home: a last F chord rung out on piano and bells
-add(piano([65, 69, 72, 77, 81], 2.5), 8 * BAR, .5)
+add(piano([65, 69, 72, 77, 81], 2.5), 9 * BAR, .5)
 
 # one rising chime per ticked step and a sparkle on each new scene, both built from the chord underneath
 def arp(t): ch = PROG[min(int(t / BAR), len(PROG) - 1)][1]; return [n + 24 for n in ch] + [ch[0] + 36]
@@ -100,6 +109,12 @@ for s_ in EV.get('ticks', []):
 for c in EV.get('cuts', []):
     add(whoosh(.45), c - .45, .25)
     for i, m in enumerate(arp(c)[:3]): add(glock(m - 12, .7), c + i * .045, .1, -.4)
+# into every scene: a two-beat snare fill that builds, then a crash and a low hit on the change
+for c in EV.get('cuts', []):
+    for k in range(8): add(snare(), c - 2 * B + k * B / 4, .18 + .5 * k / 7, .1 * (-1) ** k)
+    add(crash(), c, .55, .2); add(boom(), c, .45)
+add(crash(), 0, .5, -.2); add(boom(), 0, .4)                                  # the first frame hits too
+for f in EV.get('free', []): add(crash(), f, .35, -.3)
 add(whoosh(1.2), END - 1.2, .35); add(boom(), END, .55)
 for i, m in enumerate(arp(END)): add(glock(m, 1.4), END + .05 + i * .09, .15, -.5 + i * .25)
 
