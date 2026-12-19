@@ -1,5 +1,5 @@
 # Voice-over for the "Floor 31" giveaway film, made locally with the open-source Kokoro TTS model (Apache-2.0).
-# Writes public/vo.wav and src/times.json (every spoken line, and the gap where the elevator dings and opens),
+# Writes public/vo.wav and src/times.json (every spoken line, and every cue the film and the score share),
 # which the film reads to place each moment on the words that say it.
 #   python3 scripts/vo.py MODEL_DIR        (MODEL_DIR holds kokoro-v1.0.onnx and voices-v1.0.bin)
 import json, os, sys, wave
@@ -9,7 +9,7 @@ from kokoro_onnx import Kokoro
 MD = sys.argv[1]; VOICE = 'af_heart'; SPEED = 1.0; SR = 48000
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 LINES = [   # key, text, pause before it
-    ('offer', "This Christmas, we're giving away a free website.", .3),
+    ('offer', "This New Year, we're giving away a free website.", .3),
     ('who', "Designed, built and launched by Refract, for one lucky business.", .3),
     ('how', "Here's how to enter.", .55),
     ('s1', "Like this video.", .45),
@@ -43,8 +43,9 @@ r = lambda x: round(x, 3)
 S2, S4 = lines['s2'], lines['s4']
 # every cue the film and the score share
 cues = {
-    'doors': [0.15, 1.45], 'lid': [0.75, 1.45], 'wake': 1.5,
-    'flips': [1.65, 2.95, 4.15, r(said('who', 'for one') - .1)],
+    # her finger on the call button, the cut to the lobby, the doors, the laptop
+    'press': 0.7, 'cut': 1.2, 'doors': [1.3, 2.8], 'lid': [2.15, 2.85], 'wake': 2.9,
+    'flips': [3.05, 3.85, 4.6, r(said('who', 'for one') - .1)],
     'phoneIn': r(lines['how']['start'] - .45),
     'like': r(lines['s1']['start'] + .35),
     'share': r(S2['start'] + .25), 'contacts': [r(S2['start'] + 1.15), r(S2['start'] + 1.65), r(S2['start'] + 2.15)], 'send': r(S2['end'] + .2),

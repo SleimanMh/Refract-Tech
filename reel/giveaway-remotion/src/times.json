@@ -1,79 +1,81 @@
 {
-  "duration": 23.42,
+  "duration": 23.59,
   "lines": {
     "offer": {
       "start": 0.3,
-      "end": 2.761,
-      "text": "This Christmas, we're giving away a free website."
+      "end": 2.931,
+      "text": "This New Year, we're giving away a free website."
     },
     "who": {
-      "start": 3.061,
-      "end": 6.751,
+      "start": 3.231,
+      "end": 6.921,
       "text": "Designed, built and launched by Refract, for one lucky business."
     },
     "how": {
-      "start": 7.301,
-      "end": 8.411,
+      "start": 7.471,
+      "end": 8.581,
       "text": "Here's how to enter."
     },
     "s1": {
-      "start": 8.861,
-      "end": 9.887,
+      "start": 9.031,
+      "end": 10.057,
       "text": "Like this video."
     },
     "s2": {
-      "start": 10.387,
-      "end": 13.092,
+      "start": 10.557,
+      "end": 13.262,
       "text": "Share it with your friends and the business owners you know."
     },
     "s3": {
-      "start": 14.092,
-      "end": 15.09,
+      "start": 14.262,
+      "end": 15.26,
       "text": "Follow our page."
     },
     "s4": {
-      "start": 15.64,
-      "end": 17.359,
+      "start": 15.81,
+      "end": 17.529,
       "text": "And tag three of them in the comments."
     },
     "end": {
-      "start": 19.209,
-      "end": 21.216,
+      "start": 19.379,
+      "end": 21.385,
       "text": "Winner announced December thirty-first."
     }
   },
   "cues": {
+    "press": 0.7,
+    "cut": 1.2,
     "doors": [
-      0.15,
-      1.45
+      1.3,
+      2.8
     ],
     "lid": [
-      0.75,
-      1.45
+      2.15,
+      2.85
     ],
-    "wake": 1.5,
+    "wake": 2.9,
     "flips": [
-      1.65,
-      2.95,
-      4.15,
-      5.325
+      3.05,
+      3.85,
+      4.6,
+      5.495
     ],
-    "phoneIn": 6.851,
-    "like": 9.211,
-    "share": 10.637,
+    "phoneIn": 7.021,
+    "like": 9.381,
+    "share": 10.807,
     "contacts": [
-      11.537,
-      12.037,
-      12.537
+      11.707,
+      12.207,
+      12.707
     ],
-    "send": 13.292,
-    "follow": 14.442,
-    "comment": 15.89,
+    "send": 13.462,
+    "follow": 14.612,
+    "comment": 16.06,
     "typing": [
-      16.34,
-      17.859
+      16.51,
+      18.029
     ],
-    "post": 18.079,
-    "phoneOut": 18.859
+    "post": 18.249,
+    "phoneOut": 19.029
   }
 }

@@ -112,14 +112,14 @@ const Screen: React.FC<{ t: number }> = ({ t }) => {
         <Avatar c={['#2b2b2b', '#6b5a43']} size={50} label="R" ring />
         <div>
           <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 20, color: INK }}>refract.tech</div>
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 15, color: GREY }}>Christmas giveaway 🎄</div>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 15, color: GREY }}>New Year giveaway ✨</div>
         </div>
       </div>
       <div style={{ position: 'absolute', right: 18, top: 62, fontFamily: SANS, fontWeight: 800, fontSize: 26, color: INK, letterSpacing: 2 }}>···</div>
       {/* the picture: the film itself */}
       <div style={{ position: 'absolute', left: 0, top: MY, width: SW, height: MH, overflow: 'hidden', background: '#000' }}>
         <div style={{ position: 'absolute', left: 0, top: (MH - 1920 * SW / 1080) / 2, width: 1080, height: 1920, transformOrigin: '0 0', scale: `${SW / 1080}` }}>
-          <Doors t={t} titles={false} />
+          <Doors t={t} />
         </div>
         <div style={{ position: 'absolute', left: SW / 2 - 110, top: MH / 2 - 110, opacity: burst > 0 && burst < 1 ? Math.min(1, (1 - burst) * 2.2) : 0,
           scale: `${ease.outBack(Math.min(1, burst * 3.2)) * (1 + burst * 0.1)}`, filter: 'drop-shadow(0 10px 30px rgba(0,0,0,.35))' }}><Heart s={220} fill="#fff" /></div>
@@ -190,7 +190,7 @@ const Bokeh: React.FC<{ t: number }> = ({ t }) => (
   <AbsoluteFill style={{ background: 'radial-gradient(80% 60% at 50% 60%, #4a3322, #1c130d 60%, #0b0806)' }}>
     {Array.from({ length: 22 }, (_, i) => {
       const r = (n: number) => { const x = Math.sin(i * 91.7 + n * 47.3) * 43758.5453; return x - Math.floor(x); };
-      const size = 80 + r(1) * 220, hue = r(5) < 0.18 ? '255,90,70' : r(5) < 0.3 ? '160,210,150' : '255,200,120';
+      const size = 80 + r(1) * 220, hue = r(5) < 0.2 ? '255,236,200' : r(5) < 0.32 ? '232,196,140' : '255,200,120';
       return <div key={i} style={{ position: 'absolute', left: r(2) * 1180 - 50 - size / 2 + Math.sin(t * 0.4 + i) * 20, top: r(3) * 2000 - size / 2 - t * (6 + r(6) * 10), width: size, height: size, borderRadius: '50%',
         background: `radial-gradient(circle, rgba(${hue},${0.22 + r(4) * 0.25}) 0%, rgba(${hue},${0.12 + r(4) * 0.12}) 60%, transparent 72%)`, filter: 'blur(4px)' }} />;
     })}

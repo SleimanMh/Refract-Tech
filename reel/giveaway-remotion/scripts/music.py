@@ -1,6 +1,6 @@
 # Music and sound for "Floor 31": a warm late-night lounge piece in D, with the film's own sounds on its
-# cues. The elevator ding on the first frame, the doors, then the groove drops on the downbeat as the
-# laptop wakes, with celesta twinkles for Christmas. On the phone every tap, key and send has its sound,
+# cues. Her finger clicks the call button, the elevator dings, the doors, then the groove drops on the downbeat
+# as the laptop wakes, with celesta twinkles for the New Year. On the phone every tap, key and send has its sound,
 # and each finished step rings one note higher. Never drops out.
 #   python3 scripts/music.py OUT.wav          (reads src/times.json)
 import json, os, sys, wave
@@ -12,7 +12,7 @@ SR = 48000; DUR = float(TM['duration']); N = int(SR * DUR)
 def said(k, w): l = L[k]; return l['start'] + (l['end'] - l['start']) * l['text'].lower().index(w.lower()) / len(l['text'])
 # the film's cues, from src/times.json (written by scripts/vo.py)
 CU = TM['cues']
-DING = 0.02; WAKE = CU['wake']; FLIPS = CU['flips']
+DING = CU['cut'] + .02; WAKE = CU['wake']; FLIPS = CU['flips']
 WIN = L['end']['start'] - .25; HOW = L['how']['start']
 BPM = 100; B = 60 / BPM; BAR = 4 * B
 O = WAKE - BAR                                                        # the bar grid, so a downbeat lands on the wake
@@ -96,7 +96,7 @@ for b in range(nb):
         if groove:
             add(hat(.09), tb + B / 2, 1.0, .25)
             add(bass(root, B * .45), tb + B / 2, .5); add(bass(root, B * .3), tb, .25)
-    if t0 >= WAKE - .01 and b % 2 == 1:                                # celesta twinkles, for Christmas
+    if t0 >= WAKE - .01 and b % 2 == 1:                                # celesta twinkles, for the New Year
         for k, m in enumerate([ch[-1] + 12, ch[-2] + 12, ch[-1] + 19, ch[-1] + 24]): add(celesta(m), t0 + (2 + k * .5) * B, .14, .4 - k * .2)
 
 # -- the film's sounds
@@ -110,9 +110,10 @@ def swish(d, up=True):
     t = tt(d); e = np.sin(np.pi * t / d) ** 2; x = noise(len(t)) * e; w = t / d if up else 1 - t / d
     return lp(x, .06) * (1 - w) + lp(x, .25) * w * .7
 
+add(click(), CU['press'] - .005, .45, .25)                          # her finger on the call button
 add(ding(), DING, .6)
 add(whoosh(1.6), CU['doors'][0] + .05, .55)
-add(pad([62, 66, 69, 74, 78], 2.2, .03), .2, .3)                    # the light pouring out
+add(pad([62, 66, 69, 74, 78], 2.2, .03), CU['doors'][0] + .1, .3)                    # the light pouring out
 t = tt(.5); add(sine(hz(81), t) * np.exp(-t * 6) * np.minimum(1, t / .02), WAKE, .25)          # the laptop wakes
 for f in FLIPS[1:]: add(lp(noise(int(.3 * SR)) * np.sin(np.pi * tt(.3) / .3) ** 2, .2), f - .3, .25, .3)
 # into the phone and back out: the camera's rush
