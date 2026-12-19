@@ -1,6 +1,6 @@
 # Music and sound for "Floor 31": a warm late-night lounge piece in D, with the film's own sounds on its
-# cues. Her finger clicks the call button, the elevator dings, the doors, then the groove drops on the downbeat
-# as the laptop wakes, with celesta twinkles for the New Year. On the phone every tap, key and send has its sound,
+# cues. Keys as the address is typed, the Enter key, the page loading, then the groove drops on the downbeat
+# as the page starts to take shape, with celesta twinkles for the New Year. The page draws, codes and goes live. On the phone every tap, key and send has its sound,
 # and each finished step rings one note higher. Never drops out.
 #   python3 scripts/music.py OUT.wav          (reads src/times.json)
 import json, os, sys, wave
@@ -12,7 +12,7 @@ SR = 48000; DUR = float(TM['duration']); N = int(SR * DUR)
 def said(k, w): l = L[k]; return l['start'] + (l['end'] - l['start']) * l['text'].lower().index(w.lower()) / len(l['text'])
 # the film's cues, from src/times.json (written by scripts/vo.py)
 CU = TM['cues']
-DING = CU['cut'] + .02; WAKE = CU['wake']; FLIPS = CU['flips']
+WAKE = CU['wake']; FLIPS = CU['flips']
 WIN = L['end']['start'] - .25; HOW = L['how']['start']
 BPM = 100; B = 60 / BPM; BAR = 4 * B
 O = WAKE - BAR                                                        # the bar grid, so a downbeat lands on the wake
@@ -64,15 +64,12 @@ def click():   # a real button: a hard tick, a little spring, a body thump
     t = tt(.12); return (hp(noise(len(t)), .5) * np.exp(-t * 400) * .9 + sine(2300, t) * np.exp(-t * 90) * .3 + sine(140, t) * np.exp(-t * 40) * .6)
 def tick():
     t = tt(.03); return (sine(3100, t) * .4 + hp(noise(len(t)), .6) * .3) * np.exp(-t * 220)
-def ding():    # the elevator chime: one bright, slightly inharmonic bell
-    t = tt(3.0); f = hz(86)
-    return sum(a * sine(f * r, t) * np.exp(-t * dk) for r, a, dk in ((1, 1, 1.4), (2.0, .35, 2.4), (2.76, .25, 3.5), (5.4, .1, 7))) * np.minimum(1, t / .002)
 def whoosh(d):
     t = tt(d); e = np.sin(np.pi * t / d) ** 2; return lp(noise(len(t)) * e, .05) * 1.4 + sine(55, t) * e * .3
 def rise(d):
     t = tt(d); return lp(noise(len(t)) * (t / d) ** 2.5, .03 + .1 * 0) * 1.2
 
-# -- harmony. Before the doors: Dm9 - Bbmaj7 - Gm9 - A7sus/A7. After: Dmaj9 - Bm9 - Gmaj9 - A6/9.
+# -- harmony. Before the page takes shape: Dm9 - Bbmaj7 - Gm9 - A7sus/A7. After: Dmaj9 - Bm9 - Gmaj9 - A6/9.
 MINOR = [(38, [62, 65, 69, 72, 76]), (34, [58, 62, 65, 69]), (43, [55, 58, 62, 65, 69]), (45, [57, 62, 64, 67])]
 MAJOR = [(38, [62, 66, 69, 73, 76]), (35, [59, 62, 66, 69, 73]), (43, [55, 59, 62, 66, 69]), (45, [57, 61, 64, 66, 71])]
 nb = int(np.ceil((DUR - O) / BAR)) + 1
@@ -110,12 +107,19 @@ def swish(d, up=True):
     t = tt(d); e = np.sin(np.pi * t / d) ** 2; x = noise(len(t)) * e; w = t / d if up else 1 - t / d
     return lp(x, .06) * (1 - w) + lp(x, .25) * w * .7
 
-add(click(), CU['press'] - .005, .45, .25)                          # her finger on the call button
-add(ding(), DING, .6)
-add(whoosh(1.6), CU['doors'][0] + .05, .55)
-add(pad([62, 66, 69, 74, 78], 2.2, .03), CU['doors'][0] + .1, .3)                    # the light pouring out
-t = tt(.5); add(sine(hz(81), t) * np.exp(-t * 6) * np.minimum(1, t / .02), WAKE, .25)          # the laptop wakes
-for f in FLIPS[1:]: add(lp(noise(int(.3 * SR)) * np.sin(np.pi * tt(.3) / .3) ** 2, .2), f - .3, .25, .3)
+# the address typed, a key for each letter, then Enter
+A0, A1 = CU['type']; n = len('your-business.com')
+for j in range(n): add(key(), A0 + (A1 - A0) * j / (n - 1), .32, -.2 + .3 * j / n)
+add(click(), CU['enter'] - .005, .5, .15)
+add(swish(.6, True), CU['cut'] - .25, .2)
+add(whoosh(1.2), CU['desk'] - .1, .4)                                                # the page loads
+add(pad([62, 66, 69, 74, 78], 2.2, .03), CU['desk'] + .1, .3)
+# the page: the wireframe draws, the code runs, then it goes live
+D_, B_, L_, F_ = FLIPS
+for k in range(9): add(tick(), D_ - .05 + k * .06, .35, -.4 + k * .1)
+for k in range(int((L_ - .2 - B_) / .045)): add(key(), B_ + .05 + k * .045, .14, .3)
+add(rise(.5), L_ - .5, .3)
+for k, m in enumerate([81, 86, 90]): add(celesta(m, 1.4), L_ + .02 + k * .05, .3, -.3 + k * .3)
 # into the phone and back out: the camera's rush
 add(swish(.7, False), CU['phoneIn'] - .2, .5)
 add(swish(.6, True), CU['phoneOut'] - .5, .5)

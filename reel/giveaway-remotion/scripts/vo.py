@@ -43,8 +43,9 @@ r = lambda x: round(x, 3)
 S2, S4 = lines['s2'], lines['s4']
 # every cue the film and the score share
 cues = {
-    # her finger on the call button, the cut to the lobby, the doors, the laptop
-    'press': 0.7, 'cut': 1.2, 'doors': [1.3, 2.8], 'lid': [2.15, 2.85], 'wake': 2.9,
+    # the address typed, the cut to her finger on the key, Enter, the cut to the desk, the page loading,
+    # then the page's stages: designed, built, launched, and the finished site
+    'type': [0.1, 0.86], 'cut': 0.95, 'enter': 1.3, 'desk': 1.55, 'load': [1.6, 2.5], 'wake': 2.9,
     'flips': [3.05, 3.85, 4.6, r(said('who', 'for one') - .1)],
     'phoneIn': r(lines['how']['start'] - .45),
     'like': r(lines['s1']['start'] + .35),

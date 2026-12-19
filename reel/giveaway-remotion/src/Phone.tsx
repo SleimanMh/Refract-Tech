@@ -1,11 +1,11 @@
-// How to enter, on a phone in a real hand. The elevator shot becomes the picture at the top of a post: the
+// How to enter, on a phone in a real hand. The desk shot becomes the picture at the top of a post: the
 // camera pulls back out of it to reveal a phone held in a woman's hand (real footage, keyed and steadied by
 // scripts/hand.py). Under the picture the four steps are listed, each with its button, and her other hand
 // presses each one as it is said. The step ticks off and the button does its thing: the like, the share to
 // three people, the follow, the comment with the three tags. Then the camera dives back into the picture.
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { Doors } from './Doors';
+import { Desk } from './Desk';
 import { ITALIC, SANS, SERIF } from './fonts';
 import hand from './hand.json';
 import { C, L, camera, clamp, ease, keys, prog } from './lib';
@@ -18,8 +18,8 @@ const [QX, QY] = hand.screen, [CW, CH] = hand.canvas;
 const MY = 112, MH = 450;
 const MEDIA = { x: SX + SW / 2, y: SY + MY + MH / 2 };
 const ZIN = 1920 / MH;                                        // the camera scale at which the picture fills the frame
-/** How far the elevator shot is pushed in when it is exactly the post's picture filling the frame. */
-export const ZIN_DOORS = ZIN * SW / 1080;
+/** How far the desk shot is pushed in when it is exactly the post's picture filling the frame. */
+export const ZIN_POST = ZIN * SW / 1080;
 
 const BLUE = '#2f6df6', INK = '#141414', GREY = '#8a8a8f', RED = '#ff3040', GOLD = '#b8893a';
 const COMMENT = '@sara @karim.cafe @nour.studio';
@@ -119,7 +119,7 @@ const Screen: React.FC<{ t: number }> = ({ t }) => {
       {/* the picture: the film itself */}
       <div style={{ position: 'absolute', left: 0, top: MY, width: SW, height: MH, overflow: 'hidden', background: '#000' }}>
         <div style={{ position: 'absolute', left: 0, top: (MH - 1920 * SW / 1080) / 2, width: 1080, height: 1920, transformOrigin: '0 0', scale: `${SW / 1080}` }}>
-          <Doors t={t} />
+          <Desk t={t} />
         </div>
         <div style={{ position: 'absolute', left: SW / 2 - 110, top: MH / 2 - 110, opacity: burst > 0 && burst < 1 ? Math.min(1, (1 - burst) * 2.2) : 0,
           scale: `${ease.outBack(Math.min(1, burst * 3.2)) * (1 + burst * 0.1)}`, filter: 'drop-shadow(0 10px 30px rgba(0,0,0,.35))' }}><Heart s={220} fill="#fff" /></div>

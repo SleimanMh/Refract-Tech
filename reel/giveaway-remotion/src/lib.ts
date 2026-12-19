@@ -33,3 +33,12 @@ export const camera = (fx: number, fy: number, s: number) => ({
   transformOrigin: '0 0',
   transform: `translate(${540 - fx * s}px, ${960 - fy * s}px) scale(${s})`,
 });
+/** A CSS transform that lays a w × h element onto a screen's four corners (clockwise from top left), as a
+ *  projective map, so a flat page sits in a real screen with its perspective. Use with transformOrigin 0 0. */
+export function quad(w: number, h: number, q: number[][]) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, k = (dx1 * sy - sx * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+  return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`;
+}

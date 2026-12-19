@@ -1,11 +1,11 @@
-// "Floor 31" — the free-website giveaway as a short film. The elevator from the first frame: her finger on the
-// call button, the ding, the doors, the laptop. Then the shot turns out to be a post on a phone, where a hand does each step
+// "Floor 31" — the free-website giveaway as a short film, opening on real footage: the address typed, Enter,
+// and the website building itself on a laptop. Then the shot turns out to be a post on a phone, where a hand does each step
 // of the giveaway. Then back into the picture for the last word.
 import React from 'react';
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
-import { Doors, Press, Titles } from './Doors';
+import { Desk, EnterShot, Titles, TypeShot } from './Desk';
 import { C, ease, keys } from './lib';
-import { Phone, ZIN_DOORS } from './Phone';
+import { Phone, ZIN_POST } from './Phone';
 
 const Grain: React.FC<{ frame: number }> = ({ frame }) => (
   <div style={{ position: 'absolute', inset: 0, opacity: 0.07, mixBlendMode: 'overlay', pointerEvents: 'none',
@@ -16,16 +16,17 @@ export const Floor31: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const cutF = Math.round(C.cut * fps), inF = Math.round(C.phoneIn * fps), outF = Math.round(C.phoneOut * fps);
-  // the match cuts: the elevator pushes in until it is exactly the post's picture at the camera's closest, and back
-  const zIn = keys(t, [[C.phoneIn - 0.55, 1], [inF / fps, ZIN_DOORS]], ease.in);
-  const zOut = keys(t, [[outF / fps, ZIN_DOORS], [C.phoneOut + 0.6, 1]], ease.out);
+  const cutF = Math.round(C.cut * fps), deskF = Math.round(C.desk * fps), inF = Math.round(C.phoneIn * fps), outF = Math.round(C.phoneOut * fps);
+  // the match cuts: the desk pushes in until it is exactly the post's picture at the camera's closest, and back
+  const zIn = keys(t, [[C.phoneIn - 0.55, 1], [inF / fps, ZIN_POST]], ease.in);
+  const zOut = keys(t, [[outF / fps, ZIN_POST], [C.phoneOut + 0.6, 1]], ease.out);
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <Sequence name="Button" durationInFrames={cutF} layout="absolute-fill"><Press t={t} /></Sequence>
-      <Sequence name="Elevator" from={cutF} durationInFrames={inF - cutF} layout="absolute-fill"><Doors t={t} zoom={zIn} /></Sequence>
+      <Sequence name="Typing" durationInFrames={cutF} layout="absolute-fill"><TypeShot t={t} /></Sequence>
+      <Sequence name="Enter" from={cutF} durationInFrames={deskF - cutF} layout="absolute-fill"><EnterShot t={t} /></Sequence>
+      <Sequence name="The site builds" from={deskF} durationInFrames={inF - deskF} layout="absolute-fill"><Desk t={t} zoom={zIn} /></Sequence>
       <Sequence name="How to enter" from={inF} durationInFrames={outF - inF} layout="absolute-fill"><Phone t={t} /></Sequence>
-      <Sequence name="Win" from={outF} layout="absolute-fill"><Doors t={t} zoom={zOut} /></Sequence>
+      <Sequence name="Win" from={outF} layout="absolute-fill"><Desk t={t} zoom={zOut} /></Sequence>
       {frame < inF && <Titles t={t} />}
       <AbsoluteFill style={{ background: 'radial-gradient(120% 80% at 50% 45%, transparent 55%, rgba(0,0,0,.55))', pointerEvents: 'none' }} />
       <Grain frame={frame} />
