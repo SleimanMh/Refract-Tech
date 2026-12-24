@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<!-- Gym management system carousel: one 6480 x 1350 panorama cut into six 1080 x 1350 slides, so the
-     laptop, screen cards and the dashed path flow from one slide to the next when swiping.
+<!-- Gym management system carousels: one 6480 x 1350 panorama cut into six 1080 x 1350 slides. Slides 1-3 are
+     post 1 (cover + dashboard), slides 4-6 are post 2 (schedule, finance, call to action). The laptop, screen
+     cards and a dashed path flow from one slide to the next when swiping.
      ?lang=ar for Arabic. Screens are real captures of the app (assets/gym/). -->
 <html>
 <head>
@@ -134,11 +135,18 @@
   text(1, 120, `${step(T.s1)}<h2>${T.h2a}</h2>`, 900);
 
   // ---- slides 4-5: schedule and finance cards
-  text(3, 120, `${step(T.s2)}<h2>${T.h2b}</h2>`, 900);
-  card('schedule', 0, 140, 1440, 500, 3330, 500, 1230, -2.5);
+  text(3, 78, `<div class="mark"><img src="assets/r-mark.png" alt="">Refract <b>Tech</b></div>`);
+  text(3, 190, `${step(T.s2)}<h2>${T.h2b}</h2>`, 900);
+  card('schedule', 0, 140, 1440, 500, 3330, 540, 1230, -2.5);
+  add(`<div class="swipe" style="left:${3 * W + 724}px;top:1196px">${T.swipe} ${arrowR}</div>`);
   text(4, 120, `${step(T.s3)}<h2>${T.h2c}</h2>`, 900);
   card('finance', ar ? 555 : 33, 410, 850, 400, 4600, 560, 720, 2.5);
   card('finance', ar ? 1080 : 33, 215, 325, 172, 4460, 1000, 400, -4);
+
+  // ---- end of post 1 (slide 3): coming soon
+  add(`<div class="t" style="left:${2 * W + 640}px;top:1010px;width:360px;text-align:center">
+    <div class="swipe" style="position:static;display:inline-flex;font-size:32px;padding:18px 32px"><i style="width:12px;height:12px;border-radius:50%;background:#FF906B"></i>${T.pill}</div>
+    <div class="sub" style="margin-top:18px;font-size:28px;direction:ltr">refract-tech.com</div></div>`);
 
   // ---- slide 6: call to action
   add(`<div class="t" style="left:${5 * W + P}px;top:78px;text-align:center"><div class="mark" style="justify-content:center">
@@ -170,22 +178,26 @@
   curve(2930, 300, ...(ar ? S(1180, 330) : S(1220, 560)), -0.3);
   // slide 4: approval bar on the schedule card
   note(3340, 1080, T.noteC, ar ? 'right' : 'left');
-  curve(3420, 1070, 3560, 545, -0.25);
+  curve(3420, 1070, 3560, 585, -0.25);
   // slide 5: the revenue chart
   note(4930, 1090, T.noteD, ar ? 'right' : 'left');
   curve(5030, 1080, ar ? 4800 : 5040, 870, ar ? 0.25 : -0.25);
 
   // ---- dashed path running through every slide, behind the laptop and cards
-  const pts = [[430, 900], [640, 1150], [1100, 1235], [2160, 1320], [3000, 1250], [3200, 1040], [3500, 1000], [4300, 1220],
-               [4800, 1270], [5250, 1220], [5480, 1080], [5610, 975]];
-  let d = `M${pts[0]}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
-  }
+  const route = (pts) => {
+    let d = `M${pts[0]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
+    }
+    return `<path d="${d}" fill="none" stroke="#713DE8" stroke-opacity=".55" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" marker-end="url(#hp)"/>`;
+  };
   document.getElementById('path').innerHTML = `<defs><marker id="hp" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="4" markerHeight="4" orient="auto">
-    <path d="M1 1 L10 6 L1 11" fill="none" stroke="#713DE8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-    <path d="${d}" fill="none" stroke="#713DE8" stroke-opacity=".55" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" marker-end="url(#hp)"/>`;
+    <path d="M1 1 L10 6 L1 11" fill="none" stroke="#713DE8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>` +
+    // post 1: from the cover, under the laptop, to "coming soon"
+    route([[430, 900], [640, 1150], [1100, 1235], [2160, 1320], [2700, 1300], [2850, 1180]]) +
+    // post 2: from the schedule, past the finance cards, to "DM us"
+    route([[3330, 1235], [3700, 1240], [4300, 1220], [4800, 1270], [5250, 1220], [5480, 1080], [5610, 975]]);
 </script>
 </body>
 </html>
