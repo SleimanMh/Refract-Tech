@@ -1,23 +1,25 @@
 # Gym app posts: captions
 
-Posts are `gym-posts.html?p=1..4` (1080 × 1350), saved to `out/gym/refract-gym-app-N.png` at 2x.
+Posts are `gym-posts.html?p=1..4` (add `&lang=ar` for Arabic), 1080 × 1350, saved to
+`out/gym/refract-gym-app-N[-ar].png` at 2x. The laptop shows real screens of the gym app
+(Night look, demo gym "IronFit"), captured from SleimanMh/Gym-MS into `assets/gym/`.
 
 ## 1 · Coming soon
-Something new is coming for gyms 🏋️
-We're building a gym app for members and owners alike. Stay tuned.
+EN: Something new is coming for gyms 🏋️ We're building a gym app to run your whole gym from one place. Stay tuned.
+AR: شي جديد جايي للنوادي الرياضية 🏋️ عم نشتغل على تطبيق يدير ناديك كلّه من مكان واحد. تابعونا.
 #RefractTech #GymApp #ComingSoon #GymOwners
 
-## 2 · Members
-Book a class, track your month, check in with one tap 💪
-A sneak peek at the members' side of our gym app. Coming soon.
-#RefractTech #GymApp #FitnessApp #SneakPeek
+## 2 · Schedule
+EN: Every class, one calendar 📅 Book classes, fill spots and approve requests. Coming soon.
+AR: كل الحصص بجدول واحد 📅 احجز الحصص، تابع الأماكن، ووافق على الطلبات. قريباً.
+#RefractTech #GymManagement #SneakPeek
 
-## 3 · Owners
-Members, classes, check-ins and payments, all on one screen 📊
-A sneak peek at the owner's dashboard. Coming soon.
+## 3 · Finance
+EN: Know your numbers, every day 📊 Revenue, costs and profit at a glance. Coming soon.
+AR: أرقامك واضحة كل يوم 📊 الإيرادات والتكاليف والأرباح بنظرة وحدة. قريباً.
 #RefractTech #GymManagement #SaaS #SneakPeek
 
 ## 4 · Work with us
-Ready to unlock new potential for your business? 🔓
-DM us or visit refract-tech.com and let's build it together.
+EN: Ready to unlock new potential for your business? 🔓 DM us or visit refract-tech.com.
+AR: جاهز تطلق إمكانات جديدة لشغلك؟ 🔓 راسلنا أو زور refract-tech.com
 #RefractTech #WebDevelopment #SmallBusiness #Lebanon
