@@ -86,7 +86,7 @@ NAVY, VIOLET, PURPLE, CORAL, CLOUD = '#11112B', '#713DE8', '#B66CFA', '#FF906B',
 M = dict(wall=mat('wall', '#3B2F7A', .7), wallin=mat('wallin', '#E9DFF7', .8), wood=mat('wood', '#B9784E', .45, coat=.2), woodd=mat('woodd', '#7A4A33', .5), floor=mat('floor', '#8C5A40', .5, coat=.2),
          slab=mat('slab', '#2A2560', .55), pave=mat('pave', '#4A4390', .7), road=mat('road', '#1C1A44', .6), violet=mat('violet', '#8557EE', .38, coat=.4), purple=mat('purple', PURPLE, .35, coat=.4), coral=mat('coral', CORAL, .4, coat=.3),
          white=mat('white', '#F3EEFA', .45, coat=.2), navy=mat('navy', '#1B1A40', .4, coat=.3), metal=mat('metal', '#C9C5DD', .28, .9), dark=mat('dark', '#15132E', .4, coat=.4), skin=mat('skin', '#D99A72', .5, sss=.15), hair=mat('hair', '#1E1512', .55),
-         gold=mat('gold', '#FFC24D', .3, .55, coat=.5), paper=mat('paper', '#FBF8F2', .8), leaf=mat('leaf', '#3F8F6B', .6), leaf2=mat('leaf2', '#5DB38A', .6), kraft=mat('kraft', '#C99C6B', .8), glassg=mat('glassg', '#7E8F2A', .12, coat=1), lampon=mat('lampon', '#FFD9A0', .4, emit=9), signon=mat('signon', '#FFE9DC', .4, emit=5))
+         gold=mat('gold', '#FFBE3D', .3, .35, emit=.3, coat=.5), paper=mat('paper', '#FBF8F2', .8), leaf=mat('leaf', '#3F8F6B', .6), leaf2=mat('leaf2', '#5DB38A', .6), kraft=mat('kraft', '#C99C6B', .8), glassg=mat('glassg', '#7E8F2A', .12, coat=1), lampon=mat('lampon', '#FFD9A0', .4, emit=9), signon=mat('signon', '#FFE9DC', .4, emit=5))
 
 # ------------------------------------------------------------ the goods, as sold in the shop and on its website
 def oil(loc, s=1, p=None):
@@ -193,7 +193,7 @@ def shop():
     for x, s in ((-1.72, 1.0), (1.76, .85)):
         cyl(.17 * s, .32 * s, (x, -2.05, .17 * s), M['coral'], .21 * s, bev=.015)
         for i in range(16): a = i * 2.4; r = .05 + .011 * i; ball(.13 * s, (x + math.cos(a) * r * s * 1.1, -2.05 + math.sin(a) * r * s * 1.1, (.42 + .032 * i) * s), M['leaf'] if i % 3 else M['leaf2'], (.55, .55, 1.2), (math.sin(a) * -.6, math.cos(a) * .6, 0), seg=18)
-    global LAMP; cyl(.035, 2.7, (-2.72, -2.5, 1.35), M['dark'], .025); tube([(-2.72, -2.5, 2.7), (-2.72, -2.5, 2.95), (-2.4, -2.5, 2.95)], .024, M['dark']); cyl(.13, .09, (-2.37, -2.5, 2.9), M['dark'], .06); LAMP = ball(.07, (-2.37, -2.5, 2.85), M['lampon'], seg=18)
+    global LAMP; cyl(.035, 2.7, (-2.72, -2.5, 1.35), M['dark'], .025); cyl(.13, .09, (-2.37, -2.5, 2.9), M['dark'], .06); LAMP = ball(.07, (-2.37, -2.5, 2.85), M['lampon'], seg=18); [setattr(o, 'hide_render', True) for o in S.objects if o.location.x < -2.3 and o.type == 'MESH' and o.dimensions.x < .3]
 def coin(loc, rot=(0, 0, 0), parent=None, s=1):
     if 'coin' not in bpy.data.meshes:
         me = bpy.data.meshes.new('coin'); b = bmesh.new(); bmesh.ops.create_cone(b, cap_ends=True, segments=36, radius1=.062, radius2=.062, depth=.016)
@@ -234,8 +234,8 @@ if SHOT == 'story':
     # coins: out of the drawer, over the counter, across the pavement and off the edge
     CO = []; c0, c1 = T['lira'] - .55, E['lira'] + .15
     for i in range(64):
-        u = i / 63; CO.append(dict(o=coin((0, 0, -9), s=1.25), t=c0 + (c1 - c0) * u ** .9 + rnd.uniform(-.04, .04), x=rnd.uniform(-1.5, 1.45), d=rnd.uniform(1.25, 1.75), s=rnd.uniform(5, 11) * rnd.choice((-1, 1)), h=rnd.uniform(.12, .42)))
-    CAM = [(0, (1.0, -4.95, 1.84), (.27, -.4, 1.34)), (T['sales'] - .1, (.82, -4.55, 1.76), (.25, -.4, 1.37)), (E['sales'] + .1, (.66, -4.25, 1.72), (.22, -.4, 1.39)), (T['lira'] - .1, (3.0, -15.6, 4.3), (0, -1.0, 1.02)), (E['lira'] + .3, (2.0, -15.9, 3.7), (0, -1.0, 1.0)), (E['why'], (.7, -14.4, 2.5), (0, -1.2, 1.2)), (T['today'], (.25, -13.2, 2.0), (0, -1.4, 1.3)), (T['online'] + .25, (0, -8.9, 1.34), (0, -1.5, 1.34)), (12.6, (0, -8.6, 1.34), (0, -1.5, 1.34))]
+        u = i / 63; CO.append(dict(o=coin((0, 0, -9), s=2.15), yaw=rnd.choice((-1, 1)) * rnd.uniform(.6, 1.05), t=c0 + (c1 - c0) * u ** .9 + rnd.uniform(-.04, .04), x=rnd.uniform(-1.5, 1.45), d=rnd.uniform(1.25, 1.75), s=rnd.uniform(5, 11) * rnd.choice((-1, 1)), h=rnd.uniform(.12, .42)))
+    CAM = [(0, (1.0, -4.95, 1.84), (.27, -.4, 1.34)), (T['sales'] - .1, (.82, -4.55, 1.76), (.25, -.4, 1.37)), (E['sales'] + .1, (.66, -4.25, 1.72), (.22, -.4, 1.39)), (T['lira'] - .1, (2.6, -14.1, 3.9), (0, -1.1, .98)), (E['lira'] + .3, (1.8, -14.3, 3.4), (0, -1.1, .98)), (E['why'], (.7, -13.6, 2.4), (0, -1.2, 1.15)), (T['today'], (.25, -12.8, 2.0), (0, -1.4, 1.3)), (T['online'] + .25, (0, -8.9, 1.34), (0, -1.5, 1.34)), (12.6, (0, -8.6, 1.34), (0, -1.5, 1.34))]
     corners = {}
     def update(t):
         look(cam, keys(t, [(a, b) for a, b, _ in CAM]), keys(t, [(a, c) for a, _, c in CAM])); cam.data.dof.use_dof = t < 3.9; cam.data.dof.focus_distance = 3.3; cam.data.dof.aperture_fstop = 1.6
@@ -246,11 +246,11 @@ if SHOT == 'story':
             a = t - c['t']; o = c['o']
             if a < 0 or a > 2.6: o.location = (0, 0, -9); continue
             x0, y0, z0 = .68, -1.02, 1.16; k = min(1, a / .55); fx = c['x'] * .62; 
-            if a < .55: o.location = (x0 + (fx - x0) * k, y0 - .75 * k, z0 + c['h'] * 4 * k * (1 - k) - (z0 - .085) * k * k); o.rotation_euler = (c['s'] * a, c['s'] * .7 * a, a * 3)
+            if a < .55: o.location = (x0 + (fx - x0) * k, y0 - .75 * k, z0 + c['h'] * 4 * k * (1 - k) - (z0 - .145) * k * k); o.rotation_euler = (c['s'] * a, c['s'] * .7 * a, a * 3)
             else:
-                b = (a - .55) / (c['d'] - .55); y = -1.75 - 1.95 * b
-                if y > -3.66: o.location = (fx + (c['x'] - fx) * b, y, .085); o.rotation_euler = (-b * 24, 0, 0) ; o.rotation_euler = Euler((0, math.pi / 2, (c['x'] - fx) * .5)).to_matrix().to_4x4().to_euler(); o.rotation_euler.rotate(Euler((b * 25, 0, 0)))
-                else: q = (y + 3.66) / -1.95 * (c['d'] - .55); o.location = (c['x'], y, .085 - 4.9 * q * q); o.rotation_euler.rotate(Euler((.02, 0, 0)))
+                b = (a - .55) / (c['d'] - .55); y = -1.75 - 1.95 * b; roll = b * 11 * (1 if c['yaw'] > 0 else -1); x = fx + (c['x'] - fx) * b; z = .145; tip = 0
+                if y < -3.66: q = (y + 3.66) / -1.95 * (c['d'] - .55); z -= 4.9 * q * q; tip = q * c['s'] * .7
+                o.location = (x, y, z); o.rotation_euler = (Euler((tip, 0, c['yaw'])).to_matrix() @ Euler((roll, 0, 0)).to_matrix() @ Euler((0, math.pi / 2, 0)).to_matrix()).to_euler()
         p = ease(prog(t, SD, SU)); 
         for i, s in enumerate(slats): s.location.z = min(2.72, 2.72 - (p * (N + 1.3) - i) * hs)
         lock.location.z = max(.09, 2.72 - (p * (N + 1.3)) * hs)
