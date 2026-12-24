@@ -1,0 +1,7 @@
+node_modules
+out
+# made by scripts/shop.py + scripts/frames.py (the product stills are kept)
+public/3d/story/
+public/3d/thrive/
+# made from the recording by scripts/voice.py
+public/vo.wav
