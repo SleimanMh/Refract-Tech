@@ -3,8 +3,8 @@
 import json, os, sys, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
-P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'times.json')))['phrases']
-SR = 48000; DUR = 39.0; N = int(SR * DUR); s = lambda k: P[k]['start']; e = lambda k: P[k]['end']
+J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'times.json'))); P = J['phrases']
+SR = 48000; DUR = round(J['voiceEnd'] + 3, 1); N = int(SR * DUR); s = lambda k: P[k]['start']; e = lambda k: P[k]['end']
 BPM = 108; B = 60 / BPM; BAR = 4 * B; LIFT = s('today'); rnd = np.random.default_rng(5); MUS, FX = np.zeros((2, N)), np.zeros((2, N))
 hz = lambda m: 440 * 2 ** ((m - 69) / 12); tt = lambda d: np.arange(int(d * SR)) / SR; sine = lambda f, t: np.sin(2 * np.pi * f * t); noise = lambda n: rnd.standard_normal(n)
 def flt(x, f, kind, o=2): return sosfilt(butter(o, f, kind, fs=SR, output='sos'), x)
@@ -45,11 +45,10 @@ for b, (ch, root) in enumerate([((59, 62, 66), 35), ((55, 59, 66), 31), ((52, 59
 r = tt(1.7); add(MUS, flt(noise(len(r)), (1500, 7000), 'band') * (r / 1.7) ** 3, LIFT - 1.7, .16); add(MUS, sum(saw(hz(n), r) for n in (66, 71, 78)) / 3 * (r / 1.7) ** 2.5, LIFT - 1.7, .09)
 # the website (LIFT on): D major, warm and driving
 CH = [((62, 66, 69, 74), 38), ((61, 66, 69, 73), 35), ((59, 62, 67, 74), 31), ((61, 64, 69, 73), 33)]
-bars = 12
+bars = int(np.ceil((J['voiceEnd'] + .6 - LIFT) / BAR))          # the last chord lands just after the last word
 for b in range(bars):
-    t0 = LIFT + b * BAR; ch, root = CH[b % 4]; full = b >= 6; last = b >= 11
-    if t0 > 37: break
-    if b == 11: ch, root = CH[2]
+    t0 = LIFT + b * BAR; ch, root = CH[b % 4]; full = b >= 6
+    if b == bars - 1: ch, root = CH[3]
     add(MUS, pad(ch, BAR + .4, 1500 if not full else 2100), t0 - .06, .34); add(MUS, piano(ch[0]), t0, .16, -.2); add(MUS, piano(ch[2]), t0, .12, .2)
     for q in (0, 1, 2, 3): add(MUS, kick(), t0 + q * B, .56)
     for q in (1, 3): add(MUS, clap(), t0 + q * B, .36)
@@ -60,7 +59,7 @@ for b in range(bars):
     for q, n in enumerate(ar): add(MUS, pluck(n + 12, .5, 2300 + 350 * min(b, 6)), t0 + q * B / 2, .19, .35 * (-1) ** q)
     if full:
         for q, n in ((0, 78), (1, 81), (1.5, 78), (2.5, 76), (3, 74)): add(MUS, oud(n - 12, .8), t0 + q * B, .17, .15)
-Z = LIFT + 12 * BAR; add(MUS, kick(), Z, .6)                          # last chord rings out under the logo
+Z = LIFT + bars * BAR; add(MUS, kick(), Z, .6)                          # last chord rings out under the logo
 for n in (38, 50, 62, 66, 69, 74, 78): add(MUS, piano(n, 1.5), Z, .16)
 add(MUS, pad((50, 62, 66, 69), 1.6, 1600), Z - .05, .36); add(MUS, bass(38, 1.1), Z, .4)
 

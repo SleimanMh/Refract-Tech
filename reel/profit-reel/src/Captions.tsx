@@ -28,6 +28,8 @@ const LINES: Line[] = [
 ];
 const at = (k: K, raw: number) => { const p = V[k]; return Math.max(p.start, p.start + (raw - p.src[0]) * p.rate); };
 const begin = (l: Line) => (l.from ? at(l.parts[0][0], l.from) : V[l.parts[0][0]].start) - 0.08;
+/** When each highlighted word is said. */
+export const HITS = LINES.flatMap((l) => l.parts.flatMap(([k, ws]) => ws.filter((w) => w[2]).map((w) => at(k, w[1]))));
 
 export const Captions: React.FC<{ t: number }> = ({ t }) => (
   <>
@@ -43,7 +45,7 @@ export const Captions: React.FC<{ t: number }> = ({ t }) => (
               const on = go(t, x.s - 0.05, 0.2, ease.out);
               return (
                 <React.Fragment key={j}>
-                  <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '0 .04em', opacity: 0.6 + 0.4 * on, scale: String(1 + 0.05 * Math.sin(Math.PI * prog(t, x.s - 0.05, x.s + 0.25))),
+                  <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '0 .04em', opacity: 0.6 + 0.4 * on, scale: String(1 + (x.h ? 0.09 : 0.03) * Math.sin(Math.PI * prog(t, x.s - 0.05, x.s + 0.3))),
                     ...(x.h && on > 0.05 ? { backgroundImage: `linear-gradient(95deg, #C79BFF, #FF9F7E)`, WebkitBackgroundClip: 'text', color: 'transparent', textShadow: 'none', filter: 'drop-shadow(0 3px 14px rgba(8,8,30,.8))' } : { color: C.cloud }) }}>{x.w}</span>{' '}
                 </React.Fragment>
               );

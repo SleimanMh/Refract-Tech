@@ -1,9 +1,9 @@
 import React from 'react';
 import { AbsoluteFill, Img, random, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { Captions } from './Captions';
+import { Captions, HITS } from './Captions';
 import shutter from './shutter.json';
 import { Flow, I, Icon, Money, Order, PH, PW, Products, Store } from './ui';
-import { BOOKS, C, GRAD, SANS, V, clamp, ease, go, keys, mix, prog, quad, usd } from './lib';
+import { BOOKS, C, GRAD, SANS, SHOP, V, clamp, ease, go, keys, mix, prog, quad, shopTime, usd } from './lib';
 
 /* ------------------------------------------------------------------ when things happen (all from the voice) */
 const T = {
@@ -15,7 +15,7 @@ const PX = (1080 - PW) / 2, PY = 250;                                         //
 /* ------------------------------------------------------------------ the night sky of refract-tech.com */
 const STARS = Array.from({ length: 90 }, (_, i) => ({ x: random('x' + i) * 1080, y: random('y' + i) * 1920, r: 1 + random('r' + i) * 2.2, p: random('p' + i) * 6 }));
 const Sky: React.FC<{ t: number }> = ({ t }) => {
-  const warm = keys(t, [[7.5, 0.25], [9.8, 0.05], [T.lift, 0.75], [T.money, 0.6], [T.refract, 0.7], [T.thrive, 1], [T.close, 0.8]]), d = Math.sin(t * 0.35);
+  const warm = keys(t, [[V.why.start, 0.25], [V.why.end - 0.2, 0.05], [T.lift, 0.75], [T.money, 0.6], [T.refract, 0.7], [T.thrive, 1], [T.close, 0.8]]), d = Math.sin(t * 0.35);
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, #0E0E27, ${C.navy} 45%, #17163A)` }}>
       <div style={{ position: 'absolute', left: -300 + d * 90, top: 80, width: 1200, height: 1000, background: 'radial-gradient(closest-side, rgba(124,72,245,.8), rgba(113,61,232,0))', opacity: 0.5 + warm * 0.5 }} />
@@ -34,7 +34,7 @@ const Shop: React.FC<{ t: number; f: number }> = ({ t, f }) => {
   const Q: [string, number, number, number][] = [['Stock?', 150, 1100, V.lira.start + 0.1], ['Rent?', 700, 1170, V.lira.start + 0.42], ['Ads?', 408, 1168, V.lira.start + 0.74]];
   return (
     <AbsoluteFill style={{ opacity: 1 - prog(out, 0.35, 1), scale: String(1 + out * 0.25), filter: out > 0 ? `blur(${out * 14}px)` : undefined }}>
-      <Img src={three('story', Math.min(371, f))} style={{ position: 'absolute', width: 1080, height: 1920 }} />
+      <Img src={three('story', clamp(f, 0, 371))} style={{ position: 'absolute', width: 1080, height: 1920 }} />
       {t < 3.5 && (
         <div style={{ ...chip, left: 690, top: 676, opacity: 1 - prog(t, 3.0, 3.3) }}><i style={{ width: 18, height: 18, borderRadius: 9, background: C.coral }} />Sales today</div>
       )}
@@ -59,7 +59,7 @@ const OT = [V.online.start + 0.55, V.website.start + 0.1, V.website.start + 0.75
 const Site: React.FC<{ t: number; f: number }> = ({ t, f }) => {
   const a = T.lift, end = T.money + 0.62;
   if (t < a || t > end) return null;
-  const sh = shutter[Math.min(379, f)], k = go(t, a, 0.95, ease.inOut), cut = mix(0.148, 0.105, prog(t, 10.84, 12));
+  const sh = shutter[Math.min(379, f)], k = go(t, a, 0.95, ease.inOut), cut = mix(0.148, 0.105, prog(f / 30, 10.84, 12));
   const lerp = (p: number[], q: number[], x: number) => [mix(p[0], q[0], x), mix(p[1], q[1], x)];
   const from = [lerp(sh[0], sh[3], cut), lerp(sh[1], sh[2], cut), sh[2], sh[3]];
   const sw = 14 * Math.sin((t - a) * 1.1) * k, to = [[PX, PY + 92 + sw], [PX + PW, PY + 92 - sw], [PX + PW - sw * 0.5, PY + PH + sw * 0.6], [PX + sw * 0.5, PY + PH - sw * 0.6]];
@@ -134,7 +134,7 @@ const Layers: React.FC<{ t: number }> = ({ t }) => {
 /* ------------------------------------------------------------------ the same shop, doing well */
 const Thrive: React.FC<{ t: number }> = ({ t }) => {
   const a = T.thrive - 0.1, b = T.close; if (t < a || t > b + 0.5) return null;
-  const i = go(t, a, 0.7), o = go(t, b, 0.5, ease.inOut), n = Math.round((t - a) * 30), p = V.profit.start - 0.1, k = go(t, p, 0.6, ease.back), c = ease.out(prog(t, p + 0.05, p + 1.05));
+  const i = go(t, a, 0.7), o = go(t, b, 0.5, ease.inOut), n = Math.round((shopTime(t) - SHOP.help.start + 0.35) * 30), p = V.profit.start - 0.1, k = go(t, p, 0.6, ease.back), c = ease.out(prog(t, p + 0.05, p + 1.05));
   return (
     <AbsoluteFill style={{ opacity: prog(i, 0, 0.4) * (1 - o), scale: String(mix(0.86, 1, i) + o * 0.1), filter: o > 0 ? `blur(${o * 12}px)` : undefined }}>
       <Img src={three('thrive', clamp(n, 0, 125))} style={{ position: 'absolute', width: 1080, height: 1920 }} />
@@ -172,21 +172,24 @@ const Close: React.FC<{ t: number }> = ({ t }) => {
 };
 
 export const Film: React.FC = () => {
-  const f = useCurrentFrame(), { fps } = useVideoConfig(), t = f / fps;
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), t = f / fps, s = shopTime(t), sf = Math.round(s * 30);
+  const hit = HITS.reduce((m, h) => m + (t > h - 0.06 ? go(t, h - 0.06, 0.1, ease.out) * Math.exp(-Math.max(0, t - h - 0.04) * 5) : 0), 0);                     // a small push on every stressed word
   return (
     <AbsoluteFill style={{ background: C.navy, overflow: 'hidden' }}>
       <Sky t={t} />
-      <Shop t={t} f={f} />
+      <AbsoluteFill style={{ scale: String(1 + 0.022 * clamp(hit)), transformOrigin: '50% 40%' }}>
+      <Shop t={t} f={sf} />
       <Shot t={t} a={T.money + 0.05} b={T.products - 0.1}><Money t={t} a={T.money + 0.1} /></Shot>
       <Shot t={t} a={T.products} b={T.flow - 0.1} from={-1}><Products t={t} a={T.products + 0.2} /></Shot>
       <Shot t={t} a={T.flow} b={T.refract - 0.32}><Flow t={t} a={T.flow + 0.15} known={T.known} decide={T.decide} /></Shot>
-      <Site t={t} f={f} />
+      <Site t={t} f={sf} />
       <Guess t={t} />
       <Layers t={t} />
       <Thrive t={t} />
       <Close t={t} />
+      </AbsoluteFill>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 690, background: 'linear-gradient(180deg, rgba(14,14,39,0), rgba(14,14,39,.72) 38%, rgba(14,14,39,.72))', opacity: t < T.lift ? 0.9 : 0.55 }} />
-      {t > 10.9 && t < 12.9 && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 700, background: 'linear-gradient(180deg, rgba(14,14,39,0), rgba(14,14,39,.9) 11%, rgba(14,14,39,.9) 40%, rgba(14,14,39,.55))', opacity: go(t, 10.95, 0.35, ease.out) * (1 - prog(t, 12.2, 12.8)) }} />}
+      {s > 10.9 && s < 12.9 && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 700, background: 'linear-gradient(180deg, rgba(14,14,39,0), rgba(14,14,39,.9) 11%, rgba(14,14,39,.9) 40%, rgba(14,14,39,.55))', opacity: go(s, 10.95, 0.35, ease.out) * (1 - prog(s, 12.2, 12.8)) }} />}
       <Captions t={t} />
     </AbsoluteFill>
   );

@@ -1,9 +1,10 @@
 // Timing helpers. Everything on screen is a function of t (seconds); the phrases come from src/times.json,
 // which scripts/voice.py writes from the recording, so the picture always follows the voice.
+import shop from './shop-times.json';
 import times from './times.json';
 
 export const V = times.phrases;
-export const END = 39;
+export const END = Math.round((times.voiceEnd + 3) * 10) / 10;
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const prog = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -36,3 +37,12 @@ export const BOOKS = { orders: 1284, revenue: 48250, expenses: 36900, profit: 11
 export const C = { navy: '#11112B', navy2: '#1B1A40', violet: '#713DE8', purple: '#B66CFA', coral: '#FF906B', cloud: '#F7F5FF', ink2: '#CFCAE8', ink3: '#9A94BF', green: '#5FE0A8' };
 export const GRAD = `linear-gradient(95deg, ${C.violet}, ${C.purple} 50%, ${C.coral})`;
 export const SANS = 'Albert Sans', AR = 'IBM Plex Sans Arabic';
+
+/** The 3D shop was rendered to an earlier take (shop-times.json). This gives the moment of that take that matches t now. */
+const PIN = (['shop', 'sales', 'grow', 'lira', 'why', 'today', 'online', 'website', 'help', 'profit', 'contact'] as (keyof typeof V)[]).flatMap((k) => [[V[k].start, shop.phrases[k].start], [V[k].end, shop.phrases[k].end]]);
+export function shopTime(t: number) {
+  let a = [0, 0];
+  for (const b of PIN) { if (t <= b[0]) return mix(a[1], b[1], (t - a[0]) / Math.max(0.001, b[0] - a[0])); a = b; }
+  return a[1] + t - a[0];
+}
+export const SHOP = shop.phrases;

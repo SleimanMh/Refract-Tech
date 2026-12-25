@@ -11,7 +11,7 @@ from mathutils import Vector, Matrix, Euler
 A = sys.argv[1:]; SHOT, OUT = A[0], A[1]
 opt = lambda k, d: A[A.index(k) + 1] if k in A else d
 FPS = 30; SCALE = float(opt('--scale', '.7')); SPP = int(opt('--spp', '6')); HERE = os.path.dirname(os.path.abspath(__file__))
-FONTS = os.path.join(HERE, '..', 'public', 'fonts'); TIMES = json.load(open(os.path.join(HERE, '..', 'src', 'times.json')))['phrases']
+FONTS = os.path.join(HERE, '..', 'public', 'fonts'); TIMES = json.load(open(os.path.join(HERE, '..', 'src', 'shop-times.json')))['phrases']
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; rnd = random.Random(7)
 

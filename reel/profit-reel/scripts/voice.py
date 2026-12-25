@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The narration: the owner's own recording, cleaned, paced and mastered. Nothing here is synthetic.
+"""The narration: the owner's own recording, cleaned, directed and mastered. It stays the speaker's own voice.
 
-  python3 scripts/voice.py RECORDING.m4a DEEP_FILTER_BINARY
+  python3 scripts/voice.py RECORDING.m4a DEEP_FILTER_BINARY        (needs: numpy scipy soundfile praat-parselmouth)
 
   1. one word: the closing line was read as "WhatsApp" where the script says "Website"; the speaker's own
      "Website" from earlier in the take is set in its place, joined inside the soft "w";
   2. denoise and de-echo (DeepFilterNet, limited so the voice keeps its body);
-  3. pacing: phrases cut on their silences, rushed ones slowed a few percent (pitch untouched), pauses set;
+  3. delivery: phrases cut on their silences and paced; the melody is re-drawn with Praat's PSOLA so the read builds,
+     stresses the words that matter, lifts the question and lands the endings, instead of staying on one level;
   4. tone: a smooth EQ towards a clear broadcast voice, de-esser, levelling, compression, limiter.
 Writes public/vo.wav and src/times.json (when each phrase and word is heard)."""
 import json, os, subprocess, sys, tempfile
@@ -43,36 +44,54 @@ y, _ = sf.read(os.path.join(tmp, 'o', 'in.wav')); y = np.pad(y, (0, max(0, len(x
 
 # 3 -- pacing: key, in, out (in the take), tempo (1.06 = 6% slower), pause after
 k = SHIFT
-PH = [('shop', 1.89, 2.97, 1.07, .26), ('sales', 3.25, 4.55, 1.06, .42), ('grow', 4.94, 6.31, 1.07, .30), ('lira', 6.45, 8.06, 1.05, .52),
-      ('why', 8.36, 10.74, 1.05, .80), ('today', 11.38, 12.03, 1.0, .26), ('online', 12.23, 13.42, 1.09, .42), ('website', 13.60, 15.86, 1.03, .56),
-      ('track', 16.28, 17.24, 1.06, .78), ('products', 17.60, 19.36, 1.06, .62), ('strategy', 19.68, 21.60, 1.04, .22), ('guess', 21.77, 22.54, 1.06, .72),
-      ('refract', 23.13, 24.02, 1.02, .22), ('notjust', 24.14, 25.31, 1.05, .36), ('help', 25.45, 27.38, 1.05, .30), ('profit', 27.63, 28.66, 1.04, .72),
-      ('contact', 29.28, 30.66 + k, 1.05, .30), ('dm', 30.86 + k, 33.46 + k, 1.04, 0)]
-def wsola(s, r, win=.030, tol=.009):
-    """Slow a phrase by r without touching its pitch (waveform-similarity overlap-add)."""
-    if r <= 1: return s
-    n = int(win * SR); h = n // 2; m = int(tol * SR); w = np.hanning(n + 1)[:n]; L = int(len(s) * r)
-    s = np.pad(s, (m, n + m + h)); out = np.zeros(L + 2 * n); nw = np.zeros(L + 2 * n); prev = None; o = 0
-    while o < L:
-        c = int(o / r) + m; c = min(c, len(s) - n - m - 1); best = c
-        if prev is not None:
-            t = s[prev + h:prev + h + n]
-            if len(t) == n:
-                q = s[c - m:c + m + n]; e = np.sqrt(np.convolve(q ** 2, np.ones(n), 'valid')) + 1e-9
-                best = c - m + int(np.argmax(np.correlate(q, t, 'valid') / e))
-        out[o:o + n] += s[best:best + n] * w; nw[o:o + n] += w; prev = best; o += h
-    return (out / np.maximum(nw, 1e-3))[:L]
-START = .35; parts = [np.zeros(int(START * SR))]; T = START; times = {}
-for key, a, b, r, gap in PH:
-    s = y[int(a * SR):int(b * SR)].copy(); fi, fo = int(.012 * SR), int(.045 * SR)
-    s[:fi] *= np.linspace(0, 1, fi); s[-fo:] *= np.linspace(1, 0, fo) ** 1.5; s = wsola(s, r)
-    times[key] = dict(start=round(T, 3), end=round(T + len(s) / SR, 3), src=[a, b], rate=r); parts += [s, np.zeros(int(gap * SR))]; T += len(s) / SR + gap
-v = np.concatenate(parts + [np.zeros(int(.4 * SR))])
+#      key, in, out (in the take), tempo (1.03 = 3% slower), pause after, register (semitones against the speaker's middle), slope over the phrase
+PH = [('shop', 1.89, 2.97, 1.02, .16, .6, .5), ('sales', 3.25, 4.55, 1.0, .24, 1.0, .5), ('grow', 4.94, 6.31, 1.0, .22, 1.6, .5), ('lira', 6.45, 8.06, 1.02, .36, 2.2, .5),
+      ('why', 8.36, 10.74, 1.0, .52, .6, .5), ('today', 11.38, 12.03, 1.0, .14, 2.6, 0), ('online', 12.23, 13.42, 1.05, .26, 1.6, 0), ('website', 13.60, 15.86, 1.0, .40, 2.4, .5),
+      ('track', 16.28, 17.24, 1.02, .62, 1.0, .5), ('products', 17.60, 19.36, 1.02, .46, 2.0, .5), ('strategy', 19.68, 21.60, 1.0, .16, 3.0, .5), ('guess', 21.77, 22.54, 1.04, .50, .2, -1.5),
+      ('refract', 23.13, 24.02, 1.0, .16, 1.6, .5), ('notjust', 24.14, 25.31, 1.02, .24, .8, 0), ('help', 25.45, 27.38, 1.0, .20, 2.0, 1), ('profit', 27.63, 28.66, 1.03, .50, 3.0, 0),
+      ('contact', 29.28, 30.66 + k, 1.02, .22, 1.4, .5), ('dm', 30.86 + k, 33.46 + k, 1.0, 0, 2.2, 0)]
+#      stressed words: phrase, from, to (in the take), lift in semitones, lift in dB
+ST = [('shop', 2.62, 2.97, 2.5, 2), ('sales', 3.55, 3.85, 3, 2.5), ('grow', 4.94, 5.30, 3, 2.5), ('grow', 5.30, 5.75, 1.5, 1), ('lira', 6.80, 7.25, 3.5, 3), ('lira', 7.25, 7.50, 2, 1.5), ('why', 8.36, 8.58, 3.5, 3), ('why', 9.38, 9.60, 3, 2.5),
+      ('today', 11.38, 12.03, 1.5, 1.5), ('online', 12.58, 12.95, 3.5, 2.5), ('website', 13.76, 14.36, 2.5, 2), ('website', 14.95, 15.86, 3, 3), ('track', 16.28, 16.55, 2, 1.5), ('track', 16.55, 17.24, 2, 2), ('products', 18.02, 18.28, 3.5, 3), ('products', 18.28, 18.60, 1.5, 1),
+      ('strategy', 20.02, 20.45, 3, 2.5), ('strategy', 20.94, 21.60, 3, 3), ('guess', 21.77, 21.95, 4, 3), ('refract', 23.32, 24.02, 3, 3), ('notjust', 24.54, 24.76, 3.5, 3), ('help', 25.98, 26.42, 3.5, 3), ('help', 26.42, 26.85, 1.5, 1),
+      ('profit', 27.63, 28.02, 1.5, 1.5), ('profit', 28.02, 28.66, 3.5, 3.5), ('contact', 30.10, 30.66, 3, 2.5), ('dm', 31.46, 32.10, 3, 2.5), ('dm', 32.60, 33.00, 3, 2.5), ('dm', 33.00, 33.40, 2.5, 2.5)]
+RISE = {'why': (.34, 4.5), 'lira': (.2, 1.5), 'track': (.2, 1.0)}                                    # the question goes up; open list items stay open
+FALL = {'guess': (.3, -2.5), 'online': (.25, -1), 'profit': (.22, -2), 'dm': (.22, -2.5)}             # statements land
+import parselmouth
+from parselmouth.praat import call
+from scipy.ndimage import median_filter, gaussian_filter1d
+def contour(s):
+    p = parselmouth.Sound(s, SR).to_pitch_ac(time_step=.005, pitch_floor=70, pitch_ceiling=300, very_accurate=True, octave_jump_cost=.9, voicing_threshold=.4); return p.xs(), p.selected_array['frequency']
+whole = np.concatenate([contour(y[int(q[1] * SR):int(q[2] * SR)])[1] for q in PH]); MID = np.median(whole[whole > 0]); print('speaker middle %.0f Hz' % MID)
+def direct(key, s, src, r, reg, slope):
+    """One phrase, same words and voice, with its melody and stress re-drawn. Returns the sound and its level contour."""
+    snd = parselmouth.Sound(s, SR); t, f = contour(s); on = f > 0; D = len(s) / SR; e = np.sqrt(np.convolve(band(s, 200, 4000) ** 2, np.ones(1440) / 1440, 'same'))
+    st = np.interp(t, t[on], 12 * np.log2(f[on] / MID)); base = median_filter(st, 61); st = np.where(st - base > 7, st - 12, np.where(base - st > 7, st + 12, st)); st = gaussian_filter1d(st, 1.6)
+    m = np.median(st[on]); slow = gaussian_filter1d(st, 30); new = 1.1 * reg - 2.3 + slope * (t / D * 2 - 1) + 1.15 * (slow - m) + 1.25 * (st - slow); lift = np.zeros(len(s)); T_ = np.arange(len(s)) / SR; slow_ = []
+    for p, a, b, up, g in ST:
+        if p != key: continue
+        i, j = int((a - src) * SR), min(len(s), int((b - src) * SR)); c = (i + np.argmax(e[i:j])) / SR; w = np.clip((b - a) * .34, .07, .16)      # the word's strongest syllable
+        new += .85 * up * np.exp(-.5 * ((t - c) / w) ** 2); lift = np.maximum(lift, g * np.exp(-.5 * ((T_ - c) / (w * 1.25)) ** 2)); slow_.append((c, w))
+    for d, sg in ((RISE, 1), (FALL, 1)):
+        if key in d: q, up = d[key]; end = t[on][-1]; new += up * np.clip((t - (end - q)) / q, 0, 1) ** 1.4
+    new = np.clip(new, st - 5.5, st + 6.5); new = np.clip(new, -7, 9); new = gaussian_filter1d(new, 1.5)
+    man = call(snd, 'To Manipulation', .005, 70, 300); pt = call('Create PitchTier', 'p', 0, D)
+    for a, h in zip(t[on], MID * 2 ** (new[on] / 12)): call(pt, 'Add point', float(a), float(h))
+    du = call('Create DurationTier', 'd', 0, D); n = 60; g = np.linspace(0, D, n); q = r * (1 + sum(.10 * np.exp(-.5 * ((g - c) / w) ** 2) for c, w in slow_)) / (1.03 if slow_ else 1)          # stressed words a touch longer
+    for a, h in zip(g, q): call(du, 'Add point', float(a), float(h))
+    call([pt, man], 'Replace pitch tier'); call([du, man], 'Replace duration tier'); o = call(man, 'Get resynthesis (overlap-add)').values[0]
+    pos = np.concatenate([[0], np.cumsum((q[1:] + q[:-1]) / 2 * np.diff(g))]); return o, np.interp(np.arange(len(o)) / SR, pos, np.interp(g, T_, lift)), float(pos[-1] / D)
+START = .30; parts = [np.zeros(int(START * SR))]; lifts = [np.zeros(int(START * SR))]; T = START; times = {}
+for key, a, b, r, gap, reg, slope in PH:
+    s = y[int(a * SR):int(b * SR)].copy(); fi, fo = int(.012 * SR), int(.045 * SR); s, l, r = direct(key, s, a, r, reg, slope)
+    s[:fi] *= np.linspace(0, 1, fi); s[-fo:] *= np.linspace(1, 0, fo) ** 1.5; z = np.zeros(int(gap * SR))
+    times[key] = dict(start=round(T, 3), end=round(T + len(s) / SR, 3), src=[a, b], rate=round(r, 4)); parts += [s, z]; lifts += [l, z]; T += len(s) / SR + gap
+v = np.concatenate(parts + [np.zeros(int(.4 * SR))]); LIFT = np.concatenate(lifts + [np.zeros(int(.4 * SR))])
 
 # 4 -- tone. The take is muffled: on vowels the clarity range (1-4 kHz) sits about 25 dB under the body, where a close mic
 # gives 12 to 15, while the "s" sounds are already loud. So match the spectrum of the voiced frames only, and leave the "s" to the de-esser
 C = [80, 125, 200, 315, 500, 800, 1250, 2000, 3150, 5000, 8000, 12000, 16000]
-WANT = np.array([-9, -2, 0, -1, 0, -4, -7.5, -11.5, -15, -20.5, -27, -33, -40], float)
+WANT = np.array([-7, 0, .5, -1.5, -1, -4.5, -7.5, -10.5, -13.5, -19.5, -26, -32, -39], float)
 def voiced_ltas(v):
     n = 2048; fr = v[:len(v) // n * n].reshape(-1, n) * np.hanning(n); P = np.abs(np.fft.rfft(fr)) ** 2; f = np.fft.rfftfreq(n, 1 / SR)
     lo = P[:, (f > 80) & (f < 1000)].sum(1); hi = P[:, f > 3500].sum(1); P = P[(lo > lo.max() * .004) & (hi < lo * .05)].mean(0)
@@ -98,11 +117,13 @@ def comp(z, th, ratio, att, rel):
 v = comp(v, -22, 2.2, .012, .16); v = comp(v, -17, 3, .003, .07)
 # even the phrases out once more, by ear-weighted level, now that the dynamics are settled
 w = {k: (lambda q: db(q[np.abs(q) > np.abs(q).max() * .12]))(band(v[int(t['start'] * SR):int(t['end'] * SR)], 250, 6000)) for k, t in times.items()}; mid = np.median(list(w.values()))
-for q, t in times.items(): v[int(t['start'] * SR):int(t['end'] * SR)] *= 10 ** (np.clip(mid - w[q], -3, 3) / 20)
-v *= .5 / np.abs(v).max(); v = v + .06 * np.tanh(2.2 * v) + .03 * v * np.abs(v)
+for q, t in times.items(): v[int(t['start'] * SR):int(t['end'] * SR)] *= 10 ** (np.clip(mid - w[q], -3, 4.5) / 20)
+# the stress, put back after the compressors so it is heard; then studio colour: a parallel squashed copy for density, soft harmonics for air
+v *= 10 ** ((LIFT - .8) / 20); v *= .5 / np.abs(v).max(); v = v + .30 * comp(v, -34, 6, .002, .10) * 1.6
+air = band(np.tanh(6 * band(v, 2200, 5200)), 6500, 13000); v *= .5 / np.abs(v).max(); v = v + .05 * np.tanh(2.2 * v) + .10 * air * np.minimum(1, env(v, .004, .05) * 8)
 print('after  ', dict(zip(C, voiced_ltas(v).round(0).tolist())))
 sf.write(wav, v / np.abs(v).max() * .8, SR)
 os.makedirs(os.path.join(ROOT, 'public'), exist_ok=True)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=7,alimiter=limit=0.84:level=false', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(ROOT, 'public', 'vo.wav')], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=9:linear=true,alimiter=limit=0.84:level=false', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(ROOT, 'public', 'vo.wav')], check=True)
 json.dump(dict(phrases=times, voiceEnd=round(T, 3), shift=round(k, 3)), open(os.path.join(ROOT, 'src', 'times.json'), 'w'), indent=1)
 print('voice ends %.2f s' % T); [print(' %-9s %.2f %.2f' % (q, t['start'], t['end'])) for q, t in times.items()]
