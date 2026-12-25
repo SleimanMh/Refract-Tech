@@ -186,6 +186,7 @@ export const Film: React.FC = () => {
       <Thrive t={t} />
       <Close t={t} />
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 690, background: 'linear-gradient(180deg, rgba(14,14,39,0), rgba(14,14,39,.72) 38%, rgba(14,14,39,.72))', opacity: t < T.lift ? 0.9 : 0.55 }} />
+      {t > 10.9 && t < 12.9 && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 700, background: 'linear-gradient(180deg, rgba(14,14,39,0), rgba(14,14,39,.9) 11%, rgba(14,14,39,.9) 40%, rgba(14,14,39,.55))', opacity: go(t, 10.95, 0.35, ease.out) * (1 - prog(t, 12.2, 12.8)) }} />}
       <Captions t={t} />
     </AbsoluteFill>
   );
