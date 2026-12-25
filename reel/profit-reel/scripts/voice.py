@@ -54,9 +54,9 @@ PH = [('shop', 1.89, 2.97, 1.02, .16, .6, .5), ('sales', 3.25, 4.55, 1.0, .24, 1
 ST = [('shop', 2.62, 2.97, 2.5, 2), ('sales', 3.55, 3.85, 3, 2.5), ('grow', 4.94, 5.30, 3, 2.5), ('grow', 5.30, 5.75, 1.5, 1), ('lira', 6.80, 7.25, 3.5, 3), ('lira', 7.25, 7.50, 2, 1.5), ('why', 8.36, 8.58, 3.5, 3), ('why', 9.38, 9.60, 3, 2.5),
       ('today', 11.38, 12.03, 1.5, 1.5), ('online', 12.58, 12.95, 3.5, 2.5), ('website', 13.76, 14.36, 2.5, 2), ('website', 14.95, 15.86, 3, 3), ('track', 16.28, 16.55, 2, 1.5), ('track', 16.55, 17.24, 2, 2), ('products', 18.02, 18.28, 3.5, 3), ('products', 18.28, 18.60, 1.5, 1),
       ('strategy', 20.02, 20.45, 3, 2.5), ('strategy', 20.94, 21.60, 3, 3), ('guess', 21.77, 21.95, 4, 3), ('refract', 23.32, 24.02, 3, 3), ('notjust', 24.54, 24.76, 3.5, 3), ('help', 25.98, 26.42, 3.5, 3), ('help', 26.42, 26.85, 1.5, 1),
-      ('profit', 27.63, 28.02, 1.5, 1.5), ('profit', 28.02, 28.66, 3.5, 3.5), ('contact', 30.10, 30.66, 3, 2.5), ('dm', 31.46, 32.10, 3, 2.5), ('dm', 32.60, 33.00, 3, 2.5), ('dm', 33.00, 33.40, 2.5, 2.5)]
+      ('profit', 27.63, 28.02, 1.5, 1.5), ('profit', 28.02, 28.66, 3.5, 3.5), ('contact', 30.10, 30.66, 3, 2.5), ('dm', 31.46, 32.10, 3, 2.5), ('dm', 32.60, 33.00, 2, 2), ('dm', 33.00, 33.40, 1.2, 2)]
 RISE = {'why': (.34, 4.5), 'lira': (.2, 1.5), 'track': (.2, 1.0)}                                    # the question goes up; open list items stay open
-FALL = {'guess': (.3, -2.5), 'online': (.25, -1), 'profit': (.22, -2), 'dm': (.22, -2.5)}             # statements land
+FALL = {'guess': (.3, -2.5), 'online': (.25, -1), 'profit': (.22, -2), 'dm': (.3, -1.2)}             # statements land
 import parselmouth
 from parselmouth.praat import call
 from scipy.ndimage import median_filter, gaussian_filter1d
@@ -83,7 +83,7 @@ def direct(key, s, src, r, reg, slope):
     pos = np.concatenate([[0], np.cumsum((q[1:] + q[:-1]) / 2 * np.diff(g))]); return o, np.interp(np.arange(len(o)) / SR, pos, np.interp(g, T_, lift)), float(pos[-1] / D)
 START = .30; parts = [np.zeros(int(START * SR))]; lifts = [np.zeros(int(START * SR))]; T = START; times = {}
 for key, a, b, r, gap, reg, slope in PH:
-    s = y[int(a * SR):int(b * SR)].copy(); fi, fo = int(.012 * SR), int(.045 * SR); s, l, r = direct(key, s, a, r, reg, slope)
+    s = y[int(a * SR):int(b * SR)].copy(); fi, fo = int(.012 * SR), int((.15 if key == 'dm' else .045) * SR); s, l, r = direct(key, s, a, r, reg, slope)
     s[:fi] *= np.linspace(0, 1, fi); s[-fo:] *= np.linspace(1, 0, fo) ** 1.5; z = np.zeros(int(gap * SR))
     times[key] = dict(start=round(T, 3), end=round(T + len(s) / SR, 3), src=[a, b], rate=round(r, 4)); parts += [s, z]; lifts += [l, z]; T += len(s) / SR + gap
 v = np.concatenate(parts + [np.zeros(int(.4 * SR))]); LIFT = np.concatenate(lifts + [np.zeros(int(.4 * SR))])
