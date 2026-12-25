@@ -76,7 +76,7 @@ const Site: React.FC<{ t: number; f: number }> = ({ t, f }) => {
         {ORDERS.map((o, i) => {
           const b = OT[i], g = go(t, b, 0.55, ease.back); if (t < b) return null;
           const back = OT.reduce((s, c, j) => (j > i ? s + go(t, c, 0.5) : s), 0);
-          return <div key={i} style={{ position: 'absolute', left: 140, top: 1040 - back * 118, transform: `translateY(${(1 - g) * 260}px) scale(${1 - back * 0.055})`, opacity: clamp(g * 1.5) * (1 - clamp(back - 2)), zIndex: 10 + i }}><Order {...o} /></div>;
+          return <div key={i} style={{ position: 'absolute', left: 140, top: 1040 - back * 118, transform: `translateY(${(1 - g) * 70}px) scale(${(0.86 + 0.14 * g) * (1 - back * 0.055)})`, opacity: clamp(g * 1.5) * (1 - clamp(back - 2)), zIndex: 10 + i }}><Order {...o} /></div>;
         })}
         <div style={{ ...chip, left: 540, top: 236, fontSize: 48, padding: '18px 38px', translate: '-50% 0', scale: String(go(t, OT[0] - 0.1, 0.5, ease.back)), fontVariantNumeric: 'tabular-nums', background: night ? 'rgba(20,19,52,.96)' : 'rgba(113,61,232,.96)' }}>
           {night ? <Icon d={I.moon} s={42} c="#FFD9A0" /> : <i style={{ width: 32, height: 32, borderRadius: 99, background: '#FFD27A', boxShadow: '0 0 24px #FFD27A' }} />}{((hh + 11) % 12) + 1}:{mm} {hh < 12 ? 'AM' : 'PM'}<span style={{ color: '#FFB59B' }}>Open 24/7</span>
