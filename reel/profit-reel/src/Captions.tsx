@@ -43,7 +43,7 @@ export const Captions: React.FC<{ t: number }> = ({ t }) => (
               const on = go(t, x.s - 0.05, 0.2, ease.out);
               return (
                 <React.Fragment key={j}>
-                  <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '0 .04em', opacity: 0.42 + 0.58 * on, scale: String(1 + 0.05 * Math.sin(Math.PI * prog(t, x.s - 0.05, x.s + 0.25))),
+                  <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '0 .04em', opacity: 0.6 + 0.4 * on, scale: String(1 + 0.05 * Math.sin(Math.PI * prog(t, x.s - 0.05, x.s + 0.25))),
                     ...(x.h && on > 0.05 ? { backgroundImage: `linear-gradient(95deg, #C79BFF, #FF9F7E)`, WebkitBackgroundClip: 'text', color: 'transparent', textShadow: 'none', filter: 'drop-shadow(0 3px 14px rgba(8,8,30,.8))' } : { color: C.cloud }) }}>{x.w}</span>{' '}
                 </React.Fragment>
               );

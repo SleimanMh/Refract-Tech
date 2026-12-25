@@ -31,7 +31,7 @@ const chip: React.CSSProperties = { position: 'absolute', display: 'flex', align
 const Shop: React.FC<{ t: number; f: number }> = ({ t, f }) => {
   const out = go(t, T.lift + 0.25, 0.75, ease.inOut);
   if (out >= 1) return null;
-  const Q: [string, number, number, number][] = [['Stock?', 150, 1100, V.lira.start + 0.1], ['Rent?', 700, 1170, V.lira.start + 0.42], ['Ads?', 408, 1236, V.lira.start + 0.74]];
+  const Q: [string, number, number, number][] = [['Stock?', 150, 1100, V.lira.start + 0.1], ['Rent?', 700, 1170, V.lira.start + 0.42], ['Ads?', 408, 1168, V.lira.start + 0.74]];
   return (
     <AbsoluteFill style={{ opacity: 1 - prog(out, 0.35, 1), scale: String(1 + out * 0.25), filter: out > 0 ? `blur(${out * 14}px)` : undefined }}>
       <Img src={three('story', Math.min(371, f))} style={{ position: 'absolute', width: 1080, height: 1920 }} />
