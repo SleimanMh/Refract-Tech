@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Giveaway winners carousel</title>
+<!-- One panorama, 3 slides of 1080 x 1350. Names come from the address: winners.html?first=name&second=name -->
+<style>
+@font-face{font-family:A;src:url(profit-reel/public/fonts/AlbertSans-600.ttf);font-weight:600}
+@font-face{font-family:A;src:url(profit-reel/public/fonts/AlbertSans-700.ttf);font-weight:700}
+@font-face{font-family:A;src:url(profit-reel/public/fonts/AlbertSans-800.ttf);font-weight:800}
+@font-face{font-family:P;src:url(profit-reel/public/fonts/IBMPlexSansArabic-SemiBold.ttf);font-weight:600}
+@font-face{font-family:P;src:url(profit-reel/public/fonts/IBMPlexSansArabic-Bold.ttf);font-weight:700}
+:root{--navy:#11112B;--violet:#713DE8;--purple:#B66CFA;--coral:#FF906B;--cloud:#F7F5FF;--soft:#CFCAE8}
+*{box-sizing:border-box;margin:0}
+body{width:3240px;height:1350px;overflow:hidden;position:relative;font:600 34px/1.25 A,sans-serif;color:var(--cloud);
+ background:radial-gradient(900px 620px at 420px 300px,rgba(113,61,232,.62),transparent),radial-gradient(900px 560px at 1700px 240px,rgba(182,108,250,.34),transparent),radial-gradient(1100px 760px at 2700px 420px,rgba(113,61,232,.55),transparent),radial-gradient(2200px 420px at 1620px 1230px,rgba(255,144,107,.36),transparent),linear-gradient(#0c0c22,#1B1A40 60%,#3a2670)}
+canvas,#land{position:absolute;left:0;bottom:0}#land{width:3240px;height:360px}
+section{position:absolute;top:0;width:1080px;height:1350px}
+section:nth-of-type(2){left:1080px}section:nth-of-type(3){left:2160px}
+[lang=ar]{font-family:P,A;direction:rtl;unicode-bidi:isolate}
+.logo{position:absolute;left:0;right:0;top:62px;display:flex;justify-content:center;align-items:center;gap:16px;font-weight:700;font-size:38px}
+.logo img{height:58px}.logo b{color:var(--coral)}
+.c{text-align:center}
+
+/* 1: the prize is a website, so the winner is announced on one */
+#win{position:absolute;left:78px;top:452px;width:924px;height:640px;border-radius:34px;overflow:hidden;background:var(--cloud);color:var(--navy);box-shadow:0 50px 110px rgba(5,5,24,.7),0 0 0 3px rgba(255,255,255,.35)}
+#bar{height:78px;background:#e3dcf8;display:flex;align-items:center;gap:13px;padding:0 28px}
+#bar i{width:19px;height:19px;border-radius:50%;background:var(--coral)}#bar i+i{background:var(--purple)}#bar i+i+i{background:var(--violet)}
+#bar span{flex:1;margin-left:14px;height:46px;border-radius:23px;background:#fff;font-size:24px;line-height:46px;padding:0 24px;color:#5b5580;text-align:left}
+#win .in{padding:46px 30px 0}
+.rank{font-size:43px;font-weight:700;display:flex;justify-content:center;gap:22px;align-items:baseline}
+.name{font-weight:800;letter-spacing:-.035em;line-height:1.05;white-space:nowrap}
+#win .rank{color:var(--violet)}
+#win .name{margin:26px 0 38px}
+.prize{display:grid;gap:4px;margin:0 46px;border-radius:30px;background:var(--coral);padding:28px 20px 32px;color:var(--navy);font-weight:800;font-size:64px;line-height:1.1;letter-spacing:-.02em}
+.prize [lang=ar]{font-size:46px;font-weight:700;letter-spacing:0;line-height:1.35}
+.face{position:absolute;overflow:visible}
+
+/* 2: the prize is a discount, so it is a voucher */
+#tic{position:absolute;left:78px;top:300px;width:924px;height:820px;filter:drop-shadow(0 50px 60px rgba(5,5,24,.6))}
+#tic .p{position:absolute;inset:0;background:linear-gradient(150deg,#8f5cf5,var(--violet) 55%,#5a2bc9);border-radius:40px;
+ -webkit-mask:radial-gradient(circle 34px at 0 492px,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 34px at 100% 492px,transparent 98%,#000) right/51% 100% no-repeat}
+#tic .p::after{content:"";position:absolute;left:58px;right:58px;top:490px;border-top:5px dashed rgba(247,245,255,.5)}
+#tic .t{position:absolute;inset:0;padding-top:54px}
+#off{font-size:300px;font-weight:800;letter-spacing:-.06em;line-height:.94;margin-top:4px}#off small{font-size:150px;letter-spacing:-.03em;margin-left:14px;color:#FFB89F}
+#tic .what{display:flex;justify-content:center;gap:24px;align-items:baseline;font-size:37px;color:#e9e0ff;font-weight:600}
+#tic .low{position:absolute;left:0;right:0;top:536px}
+#tic .low .name{margin-top:14px}
+
+/* 3 */
+#soon h1{position:absolute;left:60px;right:60px;top:212px;font-size:136px;line-height:.98;font-weight:800;letter-spacing:-.045em}
+#soon .ar{position:absolute;left:60px;right:60px;top:510px;font-size:68px;font-weight:700;color:var(--cloud);line-height:1.35}
+#foot{position:absolute;left:0;right:0;bottom:56px;font-size:34px;font-weight:700}
+</style></head><body>
+<canvas id="sky" width="6480" height="2700" style="width:3240px;height:1350px"></canvas>
+<svg id="land" viewBox="0 0 3240 360" aria-hidden="true"></svg>
+
+<section class="c"><div class="logo"><img src="assets/r-mark.png" alt=""><span>Refract <b>Tech</b></span></div>
+<svg class="face" id="f1" style="left:325px;top:176px;width:430px" viewBox="0 -100 1000 1100"></svg>
+<div id="win"><div id="bar"><i></i><i></i><i></i><span>your-new-website</span></div><div class="in"><p class="rank">1st winner <span lang="ar">الرابح الأول</span></p><p class="name" data-k="first" data-w="820"></p><div class="prize">Free website<span lang="ar">موقع إلكتروني مجاني</span></div></div></div>
+</section>
+
+<section class="c"><div class="logo"><img src="assets/r-mark.png" alt=""><span>Refract <b>Tech</b></span></div>
+<div id="tic"><div class="p"></div><div class="t"><p class="rank">2nd winner <span lang="ar">الرابح التاني</span></p><p id="off">70%<small>off</small></p><p class="what">on a new website <span lang="ar">خصم على موقع إلكتروني</span></p></div>
+<div class="low"><p class="name" data-k="second" data-w="800"></p><p class="rank" style="margin-top:20px;color:#FFD2C1">Congratulations! <span lang="ar">مبروك!</span></p></div></div>
+</section>
+
+<section class="c" id="soon"><div class="logo"><img src="assets/r-mark.png" alt=""><span>Refract <b>Tech</b></span></div>
+<h1>Stay tuned for what’s coming</h1><p class="ar" lang="ar">خلّيكن معنا، في شي جديد جايي</p>
+<svg class="face" id="f3" style="left:160px;top:700px;width:760px" viewBox="0 -100 1000 1100"></svg>
+</section>
+<svg id="front" style="position:absolute;left:0;bottom:0;width:3240px;height:150px" viewBox="0 0 3240 150" aria-hidden="true"><path d="M0 66Q420 10 900 44T1900 30T2700 52T3240 26V150H0Z" fill="#11112B"/></svg>
+<div style="position:absolute;left:2160px;width:1080px;bottom:42px;text-align:center;font-size:36px;font-weight:700">refract-tech.com</div>
+<script>{
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i);
+document.fonts.load('800 40px A').then(()=>{for(const e of document.querySelectorAll('.name')){e.textContent='@'+(q.get(e.dataset.k)||e.dataset.k+'.winner');e.style.display='inline-block';e.style.fontSize='100px';e.style.fontSize=Math.min(138,100*e.dataset.w/e.offsetWidth)+'px';e.style.display='block'}document.body.dataset.ok=1});
+// the clock from the draw video
+const ring=(peek)=>{const P=(r,a)=>[500+r*Math.sin(a),500-r*Math.cos(a)].map(v=>v.toFixed(1)).join(' ');let s='<circle cx="500" cy="500" r="484" fill="url(#rim)"/><circle cx="500" cy="500" r="440" fill="#11112B"/>';
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,w=Math.PI/12;s+=`<path d="M500 500L${P(438,a-w)}A438 438 0 0 1 ${P(438,a+w)}Z" fill="${i==0?'#FF906B':i%2?'#1B1A40':'#29235f'}"/>`;const[x,y]=P(462,a+w).split(' ');s+=`<circle cx="${x}" cy="${y}" r="10" fill="${i%2?'#FFE9DF':'#4b3fa0'}"/>`}
+ s+='<clipPath id="hc"><path d="M500 -92L418 40Q500 66 582 40Z"/></clipPath><path d="M500 -92L418 40Q500 66 582 40Z" fill="#FF906B"/><g clip-path="url(#hc)" stroke="#F7F5FF" stroke-width="13"><path d="M400 12L560 -52M420 62L600 -10"/></g><circle cx="500" cy="-84" r="17" fill="#F7F5FF"/>';
+ s+=`<g transform="translate(500 ${peek?330:318}) scale(${peek?1.5:1.55}) translate(-500 -500)"><circle cx="500" cy="500" r="152" fill="#F7F5FF"/><circle cx="412" cy="535" r="21" fill="#ffc3ae"/><circle cx="588" cy="535" r="21" fill="#ffc3ae"/>`;
+ s+=peek?'<g fill="#11112B" transform="translate(7 -15)"><ellipse cx="452" cy="490" rx="21" ry="28"/><circle cx="460" cy="478" r="8" fill="#fff"/><ellipse cx="548" cy="490" rx="21" ry="28"/><circle cx="556" cy="478" r="8" fill="#fff"/></g><path d="M478 540Q500 562 522 540" fill="none" stroke="#11112B" stroke-width="9" stroke-linecap="round"/></g>'
+  :'<path d="M428 486q24-32 48 0M524 486q24-32 48 0" fill="none" stroke="#11112B" stroke-width="12" stroke-linecap="round"/><path d="M458 522H542Q536 582 500 582T458 522Z" fill="#FF906B" stroke="#11112B" stroke-width="10" stroke-linejoin="round"/></g>';
+ return '<defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C58BFF"/><stop offset="1" stop-color="#713DE8"/></linearGradient></defs>'+s};
+$('f1').innerHTML=ring(false);$('f3').innerHTML=ring(true);
+// hills and the village, running through all three slides
+let l='<path d="M0 190Q300 40 700 130T1500 80T2300 130T3240 60V360H0Z" fill="#2c2160"/><path d="M0 250Q420 130 900 220T1900 180T2700 230T3240 170V360H0Z" fill="#1d1846"/>';
+for(const[x,w,h,c]of[[40,74,70,0],[128,62,104,1],[905,70,84,1],[990,84,60,0],[1092,66,98,1],[1180,78,64,0],[1985,70,76,0],[2072,64,110,1],[2168,80,66,0],[3060,70,92,1],[3146,80,64,0]]){const y=262-h;l+=`<rect x="${x}" y="${y}" width="${w}" height="${h+90}" fill="#15133a"/><path d="M${x-8} ${y}L${x+w/2} ${y-30}L${x+w+8} ${y}Z" fill="${c?'#713DE8':'#b4583f'}"/>`;for(const j of[0,1])l+=`<rect x="${x+w*.2+j*w*.36}" y="${y+18}" width="${w*.19}" height="18" rx="3" fill="#FFC2A8"/>`}
+$('land').innerHTML=l;
+// stars, fireworks, confetti
+const g=$('sky').getContext('2d');g.scale(2,2);let r=77;const R=()=>(r=r*16807%2147483647)/2147483647;
+for(let i=0;i<620;i++){g.globalAlpha=.2+R()*.75;g.fillStyle=i%6?'#F7F5FF':'#d9b6ff';g.beginPath();g.arc(R()*3240,R()*1080,.8+R()*2,0,7);g.fill()}
+const fire=(x,y,s,a,b)=>{const h=g.createRadialGradient(x,y,0,x,y,s*1.1);h.addColorStop(0,a+'66');h.addColorStop(1,a+'00');g.globalAlpha=1;g.fillStyle=h;g.fillRect(x-s*1.2,y-s*1.2,s*2.4,s*2.4);
+ for(const[n,k,c]of[[44,1,a],[32,.66,b],[20,.36,'#F7F5FF']])for(let i=0;i<n;i++){const t=i/n*6.283+R()*.05,L=s*k*(.93+R()*.1),drop=L*.0009*L*.35;g.strokeStyle=c;g.lineCap='round';for(let j=0;j<7;j++){const u=.42+j*.083,v=u+.055;g.globalAlpha=.16+.84*(j/6)**1.6;g.lineWidth=1.6+j*.55;g.beginPath();g.moveTo(x+Math.cos(t)*L*u,y+Math.sin(t)*L*u+drop*u*u);g.lineTo(x+Math.cos(t)*L*v,y+Math.sin(t)*L*v+drop*v*v);g.stroke()}g.globalAlpha=1;g.fillStyle='#fff';g.beginPath();g.arc(x+Math.cos(t)*L,y+Math.sin(t)*L+drop,2.6,0,7);g.fill()}};
+fire(170,330,150,'#B66CFA','#FF906B');fire(1085,255,205,'#FF906B','#F7F5FF');fire(880,1105,0.1,'#FF906B','#fff');fire(2155,215,165,'#B66CFA','#FF906B');fire(2262,800,100,'#FF906B','#FFD2C1');fire(3120,770,135,'#B66CFA','#F7F5FF');
+const C=['#FF906B','#B66CFA','#F7F5FF','#8f63f2','#FFD2C1'];for(let i=0;i<150;i++){const x=R()*2150,y=130+R()*960;g.save();g.translate(x,y);g.rotate(R()*6);g.globalAlpha=.9;g.fillStyle=C[i%5];const z=7+R()*9;g.fillRect(-z/2,-z,z,z*2*(.35+R()*.65));g.restore()}
+}</script></body></html>
