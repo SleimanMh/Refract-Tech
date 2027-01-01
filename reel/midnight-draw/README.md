@@ -1,7 +1,7 @@
 # Midnight draw
 
 A New Year giveaway draw page: the names sit around a midnight clock, a star sweeps round and lands on the
-1st winner (free website), then on the 2nd and 3rd winners (75% off). Plain HTML, no build step.
+1st winner (free website), then on the 2nd winner (70% off). Plain HTML, no build step.
 
 - `index.html` holds the page. The winner is picked with the browser's secure random numbers before the clock
   moves, and saved at once, so reloading cannot give a second chance.

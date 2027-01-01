@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midnight draw</title>
-<meta name="claude:search" content="A New Year giveaway draw machine shaped like a cute midnight clock with a face and a party hat. Names sit around the dial; pressing the button counts down, sweeps a star around the clock and lands on a random 1st winner, who gets a free website, then on 2nd and 3rd winners, who get 75% off, with chimes and fireworks. Night-sky look in navy, violet and coral, in English and Arabic. Also called a spin wheel, raffle picker or random name picker.">
+<meta name="claude:search" content="A New Year giveaway draw machine shaped like a cute midnight clock with a face and a party hat. Names sit around the dial; pressing the button counts down, sweeps a star around the clock and lands on a random 1st winner, who gets a free website, then on a 2nd winner, who gets 70% off, with chimes and fireworks. Night-sky look in navy, violet and coral, in English and Arabic. Also called a spin wheel, raffle picker or random name picker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap">
 <style>
 :root{--navy:#11112B;--bg2:#1B1A40;--violet:#713DE8;--purple:#B66CFA;--coral:#FF906B;--cloud:#F7F5FF;--soft:#CFCAE8}
@@ -41,7 +41,7 @@ h1+p{font-size:clamp(16px,2.4vh,23px);font-weight:700;color:var(--soft);margin-t
 #now{min-height:8.5vh;display:flex;flex-direction:column;justify-content:center}
 #name{font-size:clamp(25px,4.4vh,42px);font-weight:800;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
 #say{color:var(--soft);font-size:15px}
-#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;padding:0;list-style:none}
+#slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;padding:0;list-style:none}
 #slots li{background:rgba(17,17,43,.72);border-radius:14px;padding:8px 6px;font-size:13px;color:var(--soft);line-height:1.3}
 #slots strong{display:block;color:var(--cloud);font-size:14px;font-weight:700;min-height:1.3em;overflow-wrap:anywhere}
 #slots li>[lang=ar]{display:block}#slots strong.long{font-size:11.5px;line-height:1.63}
@@ -125,15 +125,15 @@ main{transition:opacity .4s}.won main{opacity:.07}.cd main{opacity:.22}
 <script src="entrants.js"></script>
 <script>{
 const $=i=>document.getElementById(i),KEY='midnight-draw-1',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const ROLE=[['1st winner','الرابح الأول'],['2nd winner','الرابح التاني'],['3rd winner','الرابح التالت']];
-const GO=[['Draw the 1st winner','اسحب الرابح الأول'],['Draw the 2nd winner','اسحب الرابح التاني'],['Draw the 3rd winner','اسحب الرابح التالت']];
-const PRIZE=['Free website','75% off','75% off'];
-const WINS=[['wins a free website','ربح موقع إلكتروني مجاني'],['wins 75% off a website','ربح خصم 75% على موقع إلكتروني'],['wins 75% off a website','ربح خصم 75% على موقع إلكتروني']];
-const NEXT=[['Now the 2nd winner','هلّق الرابح التاني'],['Now the 3rd winner','هلّق الرابح التالت'],['See all the winners','شوفوا كل الرابحين']];
+const ROLE=[['1st winner','الرابح الأول'],['2nd winner','الرابح التاني']];
+const GO=[['Draw the 1st winner','اسحب الرابح الأول'],['Draw the 2nd winner','اسحب الرابح التاني']];
+const PRIZE=['Free website','70% off'];
+const WINS=[['wins a free website','ربح موقع إلكتروني مجاني'],['wins 70% off a website','ربح خصم 70% على موقع إلكتروني']];
+const NEXT=[['Now the 2nd winner','هلّق الرابح التاني'],['See the winners','شوفوا الرابحين']];
 const SAMPLE=Array.from({length:12},(_,i)=>'sample.friend_'+(i+1));
 const clean=t=>{const s=new Set;return t.split(/[\s,]+/).map(x=>x.replace(/^@/,'')).filter(x=>x&&!s.has(x.toLowerCase())&&s.add(x.toLowerCase())).slice(0,40)};
 let real={names:clean((window.ENTRANTS||SAMPLE).join(' ')),picks:[],at:''},st=real,busy=false,pos=0,lit=-1,secs=[],bulbs=[];
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.names)&&s.names.length>2&&s.names.every(n=>typeof n=='string')&&Array.isArray(s.picks)&&s.picks.every(p=>s.names[p])&&(s.picks.length||s.edited))st=real=s}catch{}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.names)&&s.names.length>2&&s.names.every(n=>typeof n=='string')&&Array.isArray(s.picks)&&s.picks.every(p=>s.names[p])&&(s.picks.length||s.edited)){s.picks=s.picks.slice(0,ROLE.length);st=real=s}}catch{}
 const save=v=>{if(st===real)try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}};
 
 // A fair pick: the browser's secure random numbers, with the uneven tail thrown away.
@@ -167,8 +167,8 @@ function show(){
   const k=st.picks.length,N=st.names.length;
   secs.forEach((g,i)=>g.classList.toggle('done',st.picks.includes(i)));
   $('slots').replaceChildren(...ROLE.map(([en,ar],i)=>{const li=document.createElement('li'),s=document.createElement('strong'),a=document.createElement('span');s.dir='ltr';if(i<k&&st.names[st.picks[i]].length>13)s.className='long';s.textContent=i<k?st.names[st.picks[i]]:'?';a.lang='ar';a.textContent=ar;const z=document.createElement('em');z.textContent=PRIZE[i];li.className=i<k?'got':'';li.append(s,en,a,z);return li}));
-  $('go').disabled=busy||(k>2&&st===real);$('gear').hidden=busy;$('reh').hidden=st===real;
-  if(k>2){if(st===real)two($('go'),['The draw is complete','خلص السحب']);else two($('go'),['End rehearsal','خلصت التجربة'])}else two($('go'),GO[k]);
+  $('go').disabled=busy||(k>=ROLE.length&&st===real);$('gear').hidden=busy;$('reh').hidden=st===real;
+  if(k>=ROLE.length){if(st===real)two($('go'),['The draw is complete','خلص السحب']);else two($('go'),['End rehearsal','خلصت التجربة'])}else two($('go'),GO[k]);
   if(!busy)$('say').textContent=k?`${ROLE[k-1][0]}${st.at?', drawn '+st.at:''}`:`${N} names, one entry each, equal chances`;
 }
 
@@ -211,7 +211,7 @@ function party(n){if(calm)return;const big=n>9;for(let i=0;i<n;i++)setTimeout(()
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function draw(){
   if(busy)return;audio();
-  if(st.picks.length>2){if(st!==real)rehearse(false);return}
+  if(st.picks.length>=ROLE.length){if(st!==real)rehearse(false);return}
   busy=true;const k=st.picks.length,N=st.names.length;
   const left=st.names.map((_,i)=>i).filter(i=>!st.picks.includes(i)),hit=left[pick(left.length)];   // chosen here, before the clock moves
   const d=new Date,at=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' at '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -224,7 +224,7 @@ async function draw(){
     u<1?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
   pos=hit;place(pos);await wait(420);
   st.picks.push(hit);st.at=at;busy=false;face('yay');show();
-  two($('rank'),ROLE[k]);$('wname').textContent=st.names[hit];$('wen').textContent=WINS[k][0];$('war').textContent=WINS[k][1];two($('next'),NEXT[k]);
+  two($('rank'),ROLE[k]);$('wname').textContent=st.names[hit];$('wname').style.fontSize=st.names[hit].length>15?`min(${(168/st.names[hit].length).toFixed(1)}vw,${(900/st.names[hit].length).toFixed(0)}px)`:'';$('wen').textContent=WINS[k][0];$('war').textContent=WINS[k][1];two($('next'),NEXT[k]);
   $('win').hidden=false;document.body.classList.add('won');
   if(k){bell(58+k*2,0,.24);[65,69,72,77,81,84].forEach((m,i)=>box(m+12,.25+i*.1,.2));party(7)}
   else{bell(53,0,.32);bell(53,1.5,.24);auld(2.1);party(13)}
