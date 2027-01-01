@@ -1,12 +1,12 @@
-# Sound for the recorded draw, timed to the picture. usage: sound.py track.npy out_dir
+# Sound for the recorded draw, timed to the picture. usage: sound.py track.npy draws.json out_dir
 # track.npy: one row per 1/60 s, [lit sector, how coral it is, ...], measured from the recording.
-import numpy as np, sys, wave
-SR=48000; D=47.8; N=int(SR*D); rng=np.random.default_rng(31)
-trk=np.load(sys.argv[1]); out=sys.argv[2]
+import numpy as np, sys, wave, json
+J=json.load(open(sys.argv[2])); SR=48000; D=J['length']; N=int(SR*D); rng=np.random.default_rng(31)
+trk=np.load(sys.argv[1]); out=sys.argv[3]
 lit=np.where(trk[:,1]>70,trk[:,0],-1).astype(int); ch=np.flatnonzero(np.diff(lit))+1
 TICKS=[(c/60,lit[c]) for c in ch if lit[c]>=0]
 # (press, spin starts, winner shown, button pressed on the winner screen, countdown numbers)
-DRAWS=[(4.43,7.0,17.22,20.36,3),(22.55,23.42,30.03,32.73,1),(34.98,35.85,42.49,44.92,1)]
+DRAWS=J['draws']; LAST=len(DRAWS)-1
 
 bus={k:np.zeros((N,2)) for k in ('fx','tune','bed')}; send=np.zeros((N,2))
 def add(x,t,g=1,pan=0,to='fx',rev=.18):
@@ -63,7 +63,7 @@ SC=[72,74,77,79,81,84,86,89,86,84,81,79]; last=-1
 for t,s in TICKS:
     spin=next((d for d in DRAWS if d[1]-.05<=t<=d[2]),None)
     if spin is None:
-        if t<4.4: add(box(SC[s]),t,.30,.4*np.sin(s*np.pi/6)); add(clock(0),t,.28)
+        if t<DRAWS[0][0]: add(box(SC[s]),t,.30,.4*np.sin(s*np.pi/6)); add(clock(0),t,.28)
         continue
     u=(t-spin[1])/(spin[2]-spin[1]-.42); pan=.6*np.sin(s*np.pi/6)
     add(clock(s%2),t,.20+.22*u,pan,rev=.1)
@@ -92,7 +92,7 @@ for k,(press,spin,win,nxt,cnt) in enumerate(DRAWS):
         if i%2==0: add(whistle(),t-.42,.045,pan)
         if i: add(boom(1.2),t,rng.uniform(.17,.27),pan,rev=.35)
         add(crackle(),t+.12,.10,pan,rev=.3)
-    applause(win+.15,(5.0,4.6,5.1)[k],.13)
+    applause(win+.15,5.0,.13)
 add(shimmer(1.2),0.0,.10); add(whoosh(1.0,.5),0.0,.10)
 
 # ---- "Auld Lang Syne" (traditional), one phrase for each winner
@@ -104,6 +104,7 @@ def pad(ns,d):
     t=T(d); y=sum(np.sin(2*np.pi*mid(n)*r*t+n)*g for n in ns for r,g in((1,1),(1.004,.8),(2,.25),(3,.08))); return y*np.minimum(1,t/.12)*np.minimum(1,(d-t)/.25)
 def bass(m,d): t=T(d); f=mid(m); return fade((np.sin(2*np.pi*f*t)+.45*np.sin(4*np.pi*f*t)+.2*np.sin(6*np.pi*f*t))*np.exp(-t*2.4),.006,.05)
 def hand(): t=T(.16); return filt(noise(.16),800,5000)*(np.exp(-t*34)+.7*np.exp(-np.abs(t-.012)*300))
+ORDER=[0,2] if LAST==1 else [0,1,2]; P=[P[i] for i in ORDER]; H=[H[i] for i in ORDER]
 B=.315; END=[]
 for k,d in enumerate(DRAWS):
     t0=d[2]+.12; t=0
@@ -118,10 +119,16 @@ for k,d in enumerate(DRAWS):
             add(filt(noise(.05),6000)*np.exp(-T(.05)*90),w+(q+.5)*B,.05,-.3,'tune',.1)
     END.append(t0+16.4*B)
 
+# last chord, left to ring
+t=END[-1]
+if t<D-.8:
+    for i,m in enumerate([65,69,72,77,81,84,89]): add(box(m,1.8),t+i*.055,.22,-.5+i*.16,'tune',.4)
+    add(pad([53,65,69,72],min(1.9,D-t)),t,.035,0,'tune',.4); add(bass(41,1.6),t,.30,0,'tune',.1); add(bell(65,2.5),t,.10,0,'tune',.4)
+
 # ---- the light groove between winners (second version only), level from start to end
 b=.27; prog=[(41,[65,69,72]),(38,[62,65,69]),(46,[58,62,65]),(36,[60,64,67])]
 def pizz(m): t=T(.4); f=mid(m); return fade((np.sin(2*np.pi*f*t)+.5*np.sin(4*np.pi*f*t)*np.exp(-t*8)+.2*np.sin(6*np.pi*f*t)*np.exp(-t*16))*np.exp(-t*12),.002)
-for s,e in [(0,DRAWS[0][2]),(END[0],DRAWS[1][2]),(END[1],DRAWS[2][2])]:
+for s,e in [(END[k-1] if k else 0,d[2]) for k,d in enumerate(DRAWS)]:
     n=int(round((e-s)/b)); st=(e-s)/n
     for i in range(n):
         t=s+i*st; root,c=prog[(i//8)%4]; j=i%8
