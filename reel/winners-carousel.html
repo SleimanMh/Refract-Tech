@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- Giveaway winners carousel, in the gym posts' light theme: one 3240 x 1350 panorama cut into three 1080 x 1350
+     slides (1st winner, 2nd winner, stay tuned). ?first=name&second=name sets the winners, &lang=ar is Arabic.
+     The first laptop shows the real draw clock (assets/winners/clock.jpg, not committed). -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700;800&family=Caveat:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Playpen+Sans+Arabic:wght@700&display=block" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:3240px; height:1350px; overflow:hidden; }
+  body { position:relative; color:#11112B; font-family:'Albert Sans', sans-serif; background:#F7F5FF; }
+  body.ar { font-family:'IBM Plex Sans Arabic', 'Albert Sans', sans-serif; }
+  #bg { position:absolute; inset:0;
+    background:
+      radial-gradient(760px 600px at 1040px 40px, rgba(182,108,250,.24), transparent 70%),
+      radial-gradient(700px 520px at 0px 1350px, rgba(255,144,107,.20), transparent 70%),
+      radial-gradient(900px 640px at 1620px 1250px, rgba(113,61,232,.16), transparent 70%),
+      radial-gradient(700px 520px at 2180px 120px, rgba(255,144,107,.20), transparent 70%),
+      radial-gradient(900px 700px at 2700px 1180px, rgba(182,108,250,.22), transparent 70%),
+      radial-gradient(600px 500px at 3240px 1350px, rgba(255,144,107,.18), transparent 70%); }
+  .abs { position:absolute; }
+  .t { position:absolute; width:904px; }
+  .ar .t { direction:rtl; text-align:right; }
+  .mark { display:flex; align-items:center; gap:14px; font-family:'Albert Sans', sans-serif; font-size:30px; font-weight:700; direction:ltr; }
+  .ar .mark { justify-content:flex-end; }
+  .mark img { width:44px; filter:brightness(0) saturate(100%) invert(7%) sepia(30%) saturate(2500%) hue-rotate(225deg); }
+  .mark b { color:#FF906B; font-weight:700; }
+  .pill { display:inline-flex; align-items:center; gap:12px; padding:11px 22px; border-radius:99px; background:#fff;
+          box-shadow:0 10px 30px -12px rgba(113,61,232,.35); font-size:21px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#4B3E8F; }
+  .ar .pill { letter-spacing:0; font-size:25px; padding:8px 24px; }
+  .pill i { width:10px; height:10px; border-radius:50%; background:#FF906B; box-shadow:0 0 0 5px rgba(255,144,107,.18); }
+  h1, h2 { font-weight:800; letter-spacing:-.035em; line-height:1.02; }
+  h1 { font-size:100px; margin-top:30px; }
+  h2 { font-size:76px; margin-top:24px; }
+  .ar h1, .ar h2 { font-weight:700; letter-spacing:0; line-height:1.25; }
+  .ar h1 { font-size:86px; } .ar h2 { font-size:70px; }
+  .g { background:linear-gradient(90deg,#713DE8,#B66CFA 55%,#FF906B); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .ar .g { background-image:linear-gradient(270deg,#713DE8,#B66CFA 55%,#FF906B); padding-bottom:.1em; }
+  .sub { margin-top:22px; font-size:32px; font-weight:500; color:#55507A; }
+  .step { font-size:24px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#713DE8; }
+  .step span { display:inline-grid; place-items:center; width:58px; height:58px; margin-inline-end:14px; border-radius:18px;
+               background:linear-gradient(135deg,#713DE8,#B66CFA); color:#fff; letter-spacing:0; font-size:24px; vertical-align:middle;
+               box-shadow:0 12px 24px -10px rgba(113,61,232,.7); }
+  .ar .step { letter-spacing:0; font-size:28px; }
+
+  /* hand-written callouts */
+  .note { position:absolute; font-family:'Caveat', cursive; font-weight:700; font-size:50px; line-height:1; color:#11112B; }
+  .ar .note { font-family:'Playpen Sans Arabic', 'IBM Plex Sans Arabic', sans-serif; font-weight:700; font-size:36px; line-height:1.3; direction:rtl; }
+  .note u { text-decoration:none; background:linear-gradient(transparent 62%, rgba(255,144,107,.45) 62%); padding:0 4px; }
+
+  /* laptop */
+  .laptop { position:absolute; }
+  .lid { position:relative; padding:18px 18px 22px; border-radius:30px 30px 10px 10px;
+         background:linear-gradient(#1b1a2c,#0c0b17); box-shadow:inset 0 0 0 2px #2c2a44, 0 60px 100px -30px rgba(52,28,120,.55); }
+  .lid::before { content:""; position:absolute; top:7px; left:50%; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#2f2d47; }
+  .screen { display:block; width:100%; border-radius:8px; }
+  .base { position:relative; height:28px; margin:0 -64px; border-radius:2px 2px 24px 24px;
+          background:linear-gradient(#e9e7f3,#c9c6d9 55%,#a9a5bd); box-shadow:0 26px 40px -18px rgba(17,17,43,.45); }
+  .base::before { content:""; position:absolute; top:0; left:50%; width:190px; height:10px; margin-left:-95px; border-radius:0 0 12px 12px; background:#b7b3c9; }
+
+  /* zoomed screen cards */
+  .card { position:absolute; border-radius:22px; background-repeat:no-repeat; outline:8px solid #fff;
+          box-shadow:0 50px 90px -30px rgba(52,28,120,.55), 0 0 0 1px rgba(17,17,43,.06); }
+
+  .btns { display:flex; gap:18px; margin-top:46px; justify-content:center; }
+  .btn { display:flex; align-items:center; gap:12px; height:88px; padding:0 42px; border-radius:99px; font-size:34px; font-weight:700; }
+  .btn.go { color:#fff; background:linear-gradient(90deg,#713DE8,#B66CFA 60%,#FF906B); box-shadow:0 20px 40px -16px rgba(113,61,232,.7); }
+  .btn.web { background:#fff; border:2px solid #E3DEF7; direction:ltr; font-family:'Albert Sans', sans-serif; }
+  .swipe { position:absolute; display:flex; align-items:center; gap:14px; padding:16px 28px; border-radius:99px; background:#11112B; color:#fff;
+           font-size:28px; font-weight:700; box-shadow:0 18px 36px -14px rgba(17,17,43,.6); }
+  .dots { position:absolute; display:flex; gap:10px; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:#D9D3F3; }
+  .dots i.on { width:34px; border-radius:99px; background:#713DE8; }
+  svg.layer { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
+
+  .who { display:block; width:max-content; direction:ltr; font-family:'Albert Sans', sans-serif; font-weight:800; letter-spacing:-.04em; line-height:1.16; }
+  .ar .who { margin-inline-start:0; letter-spacing:-.04em; }
+  .hi { font-size:84px !important; } .ar .hi { font-size:84px !important; line-height:1.1 !important; }
+  .center { text-align:center !important; }
+  /* voucher */
+  #v { position:absolute; left:1168px; top:700px; width:904px; height:430px; transform:rotate(-4deg); filter:drop-shadow(0 46px 44px rgba(52,28,120,.38)); direction:ltr; }
+  #v .in { position:absolute; inset:0; border-radius:40px; background:linear-gradient(105deg,#713DE8,#A85FF4 52%,#FF906B); color:#fff;
+    -webkit-mask:radial-gradient(circle 30px at 640px 0,transparent 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 30px at 640px 100%,transparent 97%,#000) bottom/100% 51% no-repeat; }
+  #v .in::after { content:""; position:absolute; left:637px; top:48px; bottom:48px; border-left:6px dotted rgba(255,255,255,.75); }
+  #v .n { position:absolute; left:52px; top:58px; font:800 250px/1 'Albert Sans'; letter-spacing:-.06em; }
+  #v .o { position:absolute; left:64px; bottom:48px; font-size:40px; font-weight:700; width:540px; }
+  .ar #v .o { direction:rtl; text-align:center; left:40px; }
+  #v .s { position:absolute; left:640px; right:0; top:0; bottom:0; display:grid; place-content:center; justify-items:center; gap:18px; font:700 32px 'Albert Sans'; }
+  #v .s img { width:118px; filter:brightness(0) invert(1); }
+</style></head><body>
+<div id="bg"></div><svg class="layer" id="path" width="3240" height="1350"></svg><div id="c"></div><svg class="layer" id="arrows" width="3240" height="1350"></svg>
+<script>
+  const q = new URLSearchParams(location.search), ar = q.get('lang') === 'ar', L = ar ? 'ar' : 'en';
+  if (ar) document.body.classList.add('ar'); document.documentElement.lang = L;
+  const W = 1080, P = 88, c = document.getElementById('c'), add = (h) => c.insertAdjacentHTML('beforeend', h);
+  const text = (s, top, html) => add(`<div class="t" style="top:${top}px;left:${s * W + P}px">${html}</div>`);
+  const T = {
+    en: { hi:'Congratulations', p1:'1st winner', s1:'You won a free website from Refract Tech.', n1:'Picked by our<br><u>lucky star</u>',
+          p2:'2nd winner', s2:'You won 70% off a new website.', off:'off a new website', n2:'DM us to<br><u>claim your prize</u>',
+          p3:'Coming soon', h3:`Stay tuned for<br><span class="g">what’s coming.</span>`, s3:'Something new is on the way.', swipe:'Swipe' },
+    ar: { hi:'مبروك', p1:'الرابح الأول', s1:'ربحت موقعاً إلكترونياً مجانياً من Refract Tech.', n1:'اختارتك <u>نجمة الحظ</u>',
+          p2:'الرابح الثاني', s2:'ربحت خصم 70% على موقع إلكتروني جديد.', off:'خصم على موقع إلكتروني جديد', n2:'راسلنا<br><u>لاستلام جائزتك</u>',
+          p3:'قريباً', h3:`ترقّبوا<br><span class="g">ما هو قادم.</span>`, s3:'شيء جديد في الطريق إليكم.', swipe:'اسحب' },
+  }[L];
+  const mark = `<div class="mark"><img src="assets/r-mark.png" alt="">Refract <b>Tech</b></div>`, pill = (t) => `<div class="pill"><i></i>${t}</div>`;
+  const arrowR = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+  const win = (s, p, k, sub) => { text(s, 78, mark);
+    text(s, 180, `${pill(p)}<h1 class="hi">${T.hi}</h1><div class="who g" data-k="${k}"></div><div class="sub" style="margin-top:12px">${sub}</div>`); };
+  const laptop = (x, y, w, img, st = '') => add(`<div class="laptop" style="left:${x}px;top:${y}px;width:${w}px"><div class="lid"><div style="overflow:hidden;border-radius:8px"><img class="screen" src="${img}" alt="" style="${st}"></div></div><div class="base"></div></div>`);
+
+  win(0, T.p1, 'first', T.s1);  laptop(140, 668, 800, 'assets/winners/clock.jpg');
+  win(1, T.p2, 'second', T.s2);
+  add(`<div id="v"><div class="in"><div class="n">70%</div><div class="o">${T.off}</div><div class="s"><img src="assets/r-mark.png" alt="">Refract Tech</div></div></div>`);
+  add(`<div class="t center" style="left:${2 * W + P}px;top:78px"><div class="mark" style="justify-content:center"><img src="assets/r-mark.png" alt="">Refract <b>Tech</b></div>
+    <div style="margin-top:64px">${pill(T.p3)}</div><h1 style="font-size:${ar ? 104 : 112}px">${T.h3}</h1><div class="sub">${T.s3}</div></div>`);
+  laptop(2 * W + 150, 716, 780, `assets/gym/${L}-dashboard.jpg`, 'filter:blur(13px) saturate(1.25) brightness(1.12);transform:scale(1.07)');
+  add(`<div class="t center" style="left:${2 * W + P}px;top:920px"><div class="btn web" style="display:inline-flex;box-shadow:0 20px 40px -12px rgba(17,17,43,.6)">refract-tech.com</div></div>`);
+
+  for (const e of document.querySelectorAll('.who')) e.textContent = '@' + (q.get(e.dataset.k) || e.dataset.k + '.winner');
+  document.fonts.load('800 100px "Albert Sans"').then(() => { for (const e of document.querySelectorAll('.who')) { e.style.fontSize = '100px'; e.style.fontSize = Math.min(134, 100 * 890 / e.offsetWidth) + 'px'; } document.body.dataset.ok = 1; });
+
+  // hand-written notes with curved arrows, as in the gym carousel
+  const A = document.getElementById('arrows');
+  A.innerHTML = `<defs><marker id="h" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 L10 6 L1 11" fill="none" stroke="#FF906B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+  const curve = (d) => A.insertAdjacentHTML('beforeend', `<path d="${d}" fill="none" stroke="#FF906B" stroke-width="6" stroke-linecap="round" marker-end="url(#h)"/>`);
+  const note = (x, y, h, w = 320) => add(`<div class="note" style="left:${x}px;top:${y}px;width:${w}px;text-align:center">${h}</div>`);
+  note(ar ? 640 : 730, ar ? 604 : 560, T.n1, ar ? 380 : 320);
+  curve(ar ? 'M890 662 Q915 940 738 1034' : 'M905 668 Q925 940 738 1034');
+  note(1230, 1190, T.n2, 360); curve('M1560 1225 Q1680 1235 1700 1150');
+
+  // dotted path through the three slides, and a little paper confetti
+  document.getElementById('path').innerHTML = `<defs><marker id="hp" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1 L10 6 L1 11" fill="none" stroke="#713DE8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <path d="M60 1290 C300 1345 760 1330 960 1270 S1180 1120 1130 1010" fill="none" stroke="#713DE8" stroke-opacity=".55" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" marker-end="url(#hp)"/>
+    <path d="M1760 1210 C1900 1330 2150 1330 2240 1260" fill="none" stroke="#713DE8" stroke-opacity=".55" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" marker-end="url(#hp)"/>`;
+  let r = 41; const R = () => (r = r * 16807 % 2147483647) / 2147483647, K = ['#713DE8', '#B66CFA', '#FF906B', '#FFC3AE', '#D9CCFF'];
+  let s = ''; const spots = [...(ar ? [[60,560,60,330,16],[1010,1120,150,640,11],[1150,1640,60,330,16],[2120,2230,60,1180,18]] : [[690,1030,60,330,15],[960,1140,380,720,15],[1900,2230,60,330,16],[2090,2200,420,1180,15]]),[30,120,640,1180,8],[3130,3210,120,1200,10],[1100,1150,780,960,3]];
+  for (const [x0, x1, y0, y1, n] of spots) for (let i = 0; i < n; i++) { const w = 12 + R() * 14, h = w * (.45 + R() * .8); s += `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="3" fill="${K[i % 5]}" transform="translate(${x0 + R() * (x1 - x0)} ${y0 + R() * (y1 - y0)}) rotate(${R() * 180})"/>`; }
+  document.getElementById('path').insertAdjacentHTML('beforeend', s);
+</script></body></html>
