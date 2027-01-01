@@ -9,3 +9,4 @@ A New Year giveaway draw page: the names sit around a midnight clock, a star swe
 - The sliders button opens the rehearsal (made-up names, nothing saved), the name list and "Clear the result".
 - The winner's tune is "Auld Lang Syne" (traditional), synthesised in the page.
 - `sound.py` makes the soundtrack for a screen recording of a draw, timed from a per-frame track of the lit sector.
+- `party.py` makes the upbeat party music (about 129 BPM) and mixes it with the effects from `sound.py`.

@@ -8,14 +8,14 @@ TICKS=[(c/60,lit[c]) for c in ch if lit[c]>=0]
 # (press, spin starts, winner shown, button pressed on the winner screen, countdown numbers)
 DRAWS=J['draws']; LAST=len(DRAWS)-1
 
-bus={k:np.zeros((N,2)) for k in ('fx','tune','bed')}; send=np.zeros((N,2))
+bus={k:np.zeros((N,2)) for k in ('fx','tune','bed')}; sends={k:np.zeros((N,2)) for k in bus}
 def add(x,t,g=1,pan=0,to='fx',rev=.18):
     i=int(t*SR); 
     if i<0: x=x[-i:]; i=0
     x=x[:max(0,N-i)]
     if not len(x): return
     st=np.stack([x*np.cos((pan+1)*np.pi/4),x*np.sin((pan+1)*np.pi/4)],1)*g*1.2
-    bus[to][i:i+len(x)]+=st; send[i:i+len(x)]+=st*rev
+    bus[to][i:i+len(x)]+=st; sends[to][i:i+len(x)]+=st*rev
 T=lambda d:np.arange(int(d*SR))/SR
 mid=lambda m:440*2**((m-69)/12)
 def filt(x,lo=0,hi=1e9,soft=.25):
@@ -142,9 +142,10 @@ for s,e in [(END[k-1] if k else 0,d[2]) for k,d in enumerate(DRAWS)]:
 # ---- room, level, files
 ir=np.stack([rng.standard_normal(int(1.9*SR))*np.exp(-T(1.9)*3.6) for _ in range(2)],1); ir[:int(.012*SR)]=0; ir/=np.sqrt((ir**2).sum(0))
 def rev(x): n=N+len(ir); y=np.fft.irfft(np.fft.rfft(x,n,0)*np.fft.rfft(ir,n,0),n,0)[:N]; return np.stack([filt(y[:,c],180,6500) for c in(0,1)],1)
-wet=rev(send)*.9
+wet={k:rev(v)*.9 for k,v in sends.items()}
+np.save(f'{out}/fx.npy',(bus['fx']+wet['fx']).astype(np.float32))       # effects alone, for party.py
 for name,g in(('effects',0),('music',1)):
-    x=bus['fx']+bus['tune']+g*bus['bed']+wet
+    x=bus['fx']+bus['tune']+wet['fx']+wet['tune']+g*(bus['bed']+wet['bed'])
     x=np.tanh(x*1.25)/1.25; e=int(1.0*SR); x[-e:]*=np.linspace(1,0,e)[:,None]**1.3
     x*=.76/np.abs(x).max()
     with wave.open(f'{out}/{name}.wav','wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes())
